@@ -3,13 +3,13 @@ package io.github.brainage04.playsuggest;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -58,13 +58,14 @@ public final class PlaySuggestSettings {
 
     /** Reads the file, or writes the defaults when it is missing. */
     public static PlaySuggestSettings read(final Path path) throws IOException {
-        if (!Files.exists(path)) {
+        if (Files.notExists(path)) {
             DEFAULTS.save(path);
             return DEFAULTS;
         }
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            return new PlaySuggestSettings(parse(GSON.fromJson(reader, JsonObject.class)));
-        } catch (JsonParseException malformed) {
+            return new PlaySuggestSettings(parse(GSON.fromJson(reader, JsonElement.class)));
+        } catch (JsonParseException | NumberFormatException malformed) {
+            // Gson 2.2.4 throws the second for a broken Unicode escape.
             throw new IOException(malformed.getMessage(), malformed);
         }
     }
@@ -77,14 +78,16 @@ public final class PlaySuggestSettings {
             LOGGER.error(
                     "Cannot read {}, so the settings stay as they are: {}",
                     path,
-                    exception.toString());
+                    exception.toString().replace('\n', ' '));
             return current;
         }
     }
 
     public void save(final Path path) throws IOException {
         Files.createDirectories(path.getParent());
-        Files.write(path, (GSON.toJson(this.document) + "\n").getBytes(StandardCharsets.UTF_8));
+        final Path complete = path.resolveSibling(path.getFileName() + ".tmp");
+        Files.write(complete, (GSON.toJson(this.document) + "\n").getBytes(StandardCharsets.UTF_8));
+        Files.move(complete, path, StandardCopyOption.ATOMIC_MOVE);
     }
 
     public List<String> servers() {
@@ -113,23 +116,35 @@ public final class PlaySuggestSettings {
         return new PlaySuggestSettings(changed);
     }
 
-    private static Document parse(final JsonObject object) {
-        if (object == null) {
-            throw new JsonParseException("the file is empty");
+    // Checked by hand, because Gson reads false as "false" and a list of pairs as a map.
+    private static Document parse(final JsonElement file) {
+        if (file == null || !file.isJsonObject()) {
+            throw new JsonParseException("the file is not a JSON object");
         }
-        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
-            if (!Document.KEYS.contains(entry.getKey())) {
-                throw new JsonParseException("unknown setting " + entry.getKey());
+        final Document document = new Document();
+        for (Map.Entry<String, JsonElement> entry : file.getAsJsonObject().entrySet()) {
+            final JsonElement value = entry.getValue();
+            if (entry.getKey().equals("servers") && value.isJsonArray()) {
+                document.servers = new ArrayList<>();
+                for (JsonElement server : value.getAsJsonArray()) {
+                    document.servers.add(string(server));
+                }
+            } else if (entry.getKey().equals("queues") && value.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> queue : value.getAsJsonObject().entrySet()) {
+                    document.queues.put(queue.getKey(), string(queue.getValue()));
+                }
+            } else {
+                throw new JsonParseException("unknown setting or wrong type: " + entry.getKey());
             }
         }
-        final Document document = GSON.fromJson(object, Document.class);
-        if (document.servers == null
-                || document.servers.contains(null)
-                || document.queues == null
-                || document.queues.containsValue(null)) {
-            throw new JsonParseException("null is not a setting");
-        }
         return document;
+    }
+
+    private static String string(final JsonElement element) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+            return element.getAsString();
+        }
+        throw new JsonParseException("expected text, not " + element);
     }
 
     public PlayCatalogue catalogue() {
@@ -174,8 +189,6 @@ public final class PlaySuggestSettings {
     }
 
     private static final class Document {
-        static final List<String> KEYS = Arrays.asList("servers", "queues");
-
         List<String> servers = Arrays.asList("hypixel.net", "*.hypixel.net");
         Map<String, String> queues = new LinkedHashMap<>();
 

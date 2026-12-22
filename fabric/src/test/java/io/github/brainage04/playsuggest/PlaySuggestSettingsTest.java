@@ -1,11 +1,13 @@
 package io.github.brainage04.playsuggest;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,9 +105,24 @@ class PlaySuggestSettingsTest {
         assertEquals("Custom", settings.catalogue().entries().get("custom_queue").name());
     }
 
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "{\"servers\": []}",
+                "{\"servers\": [], \"queues\": {\"BedWars\": \"Bed Wars\"}}"
+            })
+    void emptyServerListDisablesSuggestions(final String text) throws IOException {
+        assertFalse(this.load(text).allows("hypixel.net"));
+    }
+
     @Test
-    void emptyServerListDisablesSuggestions() throws IOException {
-        assertFalse(this.load("{\"servers\": []}").allows("hypixel.net"));
+    void aFileThatIsNotUtf8KeepsTheCurrentSettings() throws IOException {
+        final PlaySuggestSettings current = this.load("{\"servers\": [\"localhost\"]}");
+        final byte[] latin =
+                "{\"queues\": {\"one\": \"Caf\u00e9\"}}".getBytes(StandardCharsets.ISO_8859_1);
+        Files.write(this.config, latin);
+        assertSame(current, PlaySuggestSettings.load(this.config, current));
+        assertArrayEquals(latin, Files.readAllBytes(this.config));
     }
 
     @ParameterizedTest
@@ -116,6 +133,9 @@ class PlaySuggestSettingsTest {
                 "[]",
                 "{\"servers\": \"localhost\"}",
                 "{\"servers\": [null]}",
+                "{\"servers\": [false]}",
+                "{\"queues\": [[null, \"Queue\"]]}",
+                "{\"queues\": {\"one\": \"\\u00zz\"}}",
                 "{\"queues\": null}",
                 "{\"queues\": {\"one\": null}}",
                 "{\"servers\": [], \"server\": []}"

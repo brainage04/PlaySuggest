@@ -6,7 +6,7 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 
 - **Queue codes**: suggests 178 bundled `/play` codes, with human names as tooltips on 26.3, after `/play ` on an allowed server
 - **Flexible matching**: matches case-insensitively on both prefixes and substrings of the code or the human name
-- **Chat only**: only augments chat completion results, registers no client commands, never edits the server's command tree or outgoing commands and leaves other commands' suggestions alone
+- **Chat only**: only augments chat completion results, registers only its own config command, never edits the server's command tree or outgoing commands and leaves other commands' suggestions alone
 - **Server suggestions kept**: keeps the server's suggestions and their tooltips, including when the server already suggests a bundled code, does not duplicate existing suggestions and waits for the server's async completions before showing the merged result
 - **Allowlist**: single-player and every server address that is not on the `servers` allowlist stay unaffected
 - **Own codes and names**: `queues` in the config adds codes or overrides bundled names without replacing the rest of the list

@@ -15,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-/** The {@code /playsuggest config} command. Every change is made to the file as it is now. */
 public final class ConfigCommand {
     private static final String HOST = "host";
     private static final String CODE = "code";
