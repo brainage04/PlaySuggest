@@ -29,7 +29,7 @@ public abstract class MixinGuiChat {
             at = @At("HEAD"),
             argsOnly = true)
     private String[] playsuggest$merge(String[] server) {
-        GuiTextField input = PlaySuggestLegacy.chatInputField();
+        GuiTextField input = ((GuiChatAccessor) this).playsuggest$inputField();
         PlayCompletion.Result result = PlayCompletion.merge(
                 server,
                 input.getText(),

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Guards the 1.8.9 Mixin mapping workaround: the config must reference the generated refmap, and
- * that refmap must map both selectors to their production (srg) names.
+ * that refmap must map every selector to its production (srg) name.
  */
 class MixinRefmapTest {
     private static final Path RESOURCES = Paths.get("build/resources/main");
@@ -24,7 +24,7 @@ class MixinRefmapTest {
     }
 
     @Test
-    void refmapMapsBothSelectorsToTheirProductionNames() throws Exception {
+    void refmapMapsEverySelectorToItsProductionName() throws Exception {
         Path refmap = RESOURCES.resolve("mixins.playsuggest.refmap.json");
         assertTrue(
                 Files.isRegularFile(refmap),
@@ -40,6 +40,11 @@ class MixinRefmapTest {
                         "\"printChatMessageWithOptionalDeletion\": "
                                 + "\"Lnet/minecraft/client/gui/GuiNewChat;"
                                 + "func_146234_a(Lnet/minecraft/util/IChatComponent;I)V\""),
+                json);
+        assertTrue(
+                json.contains(
+                        "\"inputField\": \"field_146415_a:"
+                                + "Lnet/minecraft/client/gui/GuiTextField;\""),
                 json);
     }
 
