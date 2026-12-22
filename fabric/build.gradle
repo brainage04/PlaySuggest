@@ -9,6 +9,11 @@ productionGameTests {
     clientJvmArgs.add('-Xmx3g')
 }
 
+dependencies {
+    testImplementation platform('org.junit:junit-bom:6.0.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
 pitest {
     pitestVersion = '1.30.2'
     junit5PluginVersion = '1.2.3'
