@@ -60,7 +60,6 @@ public final class PlaySuggestSettings {
         this.catalogue = BUNDLED.override(overrides);
     }
 
-    /** Reads the config file and creates it first if it is missing. */
     public static PlaySuggestSettings load(final Path path) {
         final Properties config = new Properties();
         try {

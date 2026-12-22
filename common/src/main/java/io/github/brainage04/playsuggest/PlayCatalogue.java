@@ -81,7 +81,6 @@ public final class PlayCatalogue {
         return Collections.unmodifiableMap(this.entries);
     }
 
-    /** Whether the cursor is in the queue of a {@code /play} command. */
     public static boolean isPlayArgument(final String input, final int cursor) {
         return input.startsWith(PLAY_PREFIX)
                 && cursor >= ARGUMENT_START
