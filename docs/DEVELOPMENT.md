@@ -17,6 +17,8 @@ The two builds are separate because Essential Loom (Forge 1.8.9) and Architectur
 - `:neoforge:build` compiles the NeoForge module and its mixin metadata
 - `:fabric:pitest` mutates `PlaySuggestSettings` (the server allowlist and the config file) against `PlaySuggestSettingsTest` and writes a report to `fabric/build/reports/pitest/`. It is not part of `check` and fails nothing
 
+A recorded client GameTest films `PlaySuggestShowcase` (in `fabric/src/recording`) and skips the checks. A plain run does the opposite. The film's local server stands in for Hypixel: it accepts every `/play` code and suggests none.
+
 ### NeoForge client checks
 
 NeoForge 26.3 has no client GameTest framework, so a development-only subscriber in the gametest source set (never part of a release jar, inert unless `playsuggest.clientChecks` is set, which only `:neoforge:runClientChecks` does) drives the NeoForge client instead. It checks mod loading through FML and that the configuration is written to the FML config directory, adds a `play.` entry to it, asserts that the mixin is present in `CommandSuggestions` (which also proves `neoforge.mods.toml` declared it), and then drives the real completion path: it creates an integrated world with a registered `/play` command, opens a `ChatScreen`, sets the connection's server address to `mc.hypixel.net` for the allowlist gate, calls `CommandSuggestions#updateCommandInfo` and requires the merged suggestions to contain a catalogue code, the server's own suggestion and the added entry, which only a reload at login can bring in. A missing mixin config, a disabled hook or a missing login listener therefore fails the run. The catalogue size and the default allowlist are unit tests (`PlayCatalogueTest`, `ServerAllowlistTest`).
