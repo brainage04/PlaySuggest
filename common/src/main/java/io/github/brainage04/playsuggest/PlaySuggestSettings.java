@@ -1,6 +1,7 @@
 package io.github.brainage04.playsuggest;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -37,7 +38,7 @@ public final class PlaySuggestSettings {
 
     public PlaySuggestSettings(final Properties config) {
         for (String server : config.getProperty("servers", DEFAULT_SERVERS).split(",")) {
-            if (!server.trim().isEmpty()) {
+            if (!PlayCatalogue.strip(server).isEmpty()) {
                 this.servers.add(host(server));
             }
         }
@@ -67,7 +68,7 @@ public final class PlaySuggestSettings {
                 Files.createDirectories(path.getParent());
                 Files.write(path, DEFAULT_CONFIG.getBytes(StandardCharsets.UTF_8));
             }
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            try (Reader reader = new InputStreamReader(Files.newInputStream(path), StandardCharsets.UTF_8)) {
                 config.load(reader);
             }
         } catch (IOException | IllegalArgumentException exception) {
@@ -100,7 +101,7 @@ public final class PlaySuggestSettings {
     }
 
     private static String host(final String address) {
-        String host = address.trim().toLowerCase(Locale.ROOT);
+        String host = PlayCatalogue.strip(address).toLowerCase(Locale.ROOT);
         if (host.startsWith("[")) {
             final int close = host.indexOf(']');
             if (close >= 0) {

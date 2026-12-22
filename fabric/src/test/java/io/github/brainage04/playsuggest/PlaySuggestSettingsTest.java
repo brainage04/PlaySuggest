@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,9 +88,18 @@ class PlaySuggestSettingsTest {
         assertEquals("Custom", settings.catalogue().entries().get("custom_queue").name());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"servers=\n", "servers=\nplay.BedWars=Bed Wars\n"})
+    void emptyServerListDisablesSuggestions(final String text) throws IOException {
+        assertFalse(this.load(text).allows("hypixel.net"));
+    }
+
     @Test
-    void emptyServerListDisablesSuggestions() throws IOException {
-        assertFalse(this.load("servers=\n").allows("hypixel.net"));
+    void aByteThatIsNotUtf8KeepsTheRestOfTheConfig() throws IOException {
+        Files.createDirectories(this.config.getParent());
+        Files.write(
+                this.config, "servers=\nplay.one=Caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
+        assertFalse(PlaySuggestSettings.load(this.config).allows("hypixel.net"));
     }
 
     @Test

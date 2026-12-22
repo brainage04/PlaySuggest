@@ -92,7 +92,7 @@ class PlayCatalogueTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bad-code=Name", "empty= "})
+    @ValueSource(strings = {"bad-code=Name", "empty= ", "empty=\u2003"})
     void rejectsInvalidCodesAndBlankNames(final String line) {
         assertThrows(
                 IllegalArgumentException.class, () -> PlayCatalogue.load(new StringReader(line)));

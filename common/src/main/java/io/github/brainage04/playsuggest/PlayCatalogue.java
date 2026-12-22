@@ -47,14 +47,27 @@ public final class PlayCatalogue {
     }
 
     static boolean isValidEntry(final String code, final String name) {
-        return CODE.matcher(code).matches() && !name.trim().isEmpty();
+        return CODE.matcher(code).matches() && !strip(name).isEmpty();
+    }
+
+    /** {@code String.strip}, which Java 8 does not have. */
+    static String strip(final String text) {
+        int start = 0;
+        int end = text.length();
+        while (start < end && Character.isWhitespace(text.charAt(start))) {
+            start++;
+        }
+        while (start < end && Character.isWhitespace(text.charAt(end - 1))) {
+            end--;
+        }
+        return text.substring(start, end);
     }
 
     private void put(final String code, final String name) {
         if (!isValidEntry(code, name)) {
             throw new IllegalArgumentException("Invalid /play entry: " + code);
         }
-        this.entries.put(code, new PlayCode(code, name.trim()));
+        this.entries.put(code, new PlayCode(code, strip(name)));
     }
 
     PlayCatalogue override(final Map<String, String> overrides) {
@@ -68,18 +81,25 @@ public final class PlayCatalogue {
         return Collections.unmodifiableMap(this.entries);
     }
 
+    /** Whether the cursor is in the queue of a {@code /play} command. */
+    public static boolean isPlayArgument(final String input, final int cursor) {
+        return input.startsWith(PLAY_PREFIX)
+                && cursor >= ARGUMENT_START
+                && cursor <= input.length()
+                && input.substring(ARGUMENT_START, cursor)
+                        .chars()
+                        .noneMatch(Character::isWhitespace);
+    }
+
     /**
      * The queues whose code or name contains what is typed between {@code /play } and the cursor.
      * Empty for every other command and once the cursor is past the queue.
      */
     public List<PlayCode> matching(final String input, final int cursor) {
-        if (!input.startsWith(PLAY_PREFIX) || cursor < ARGUMENT_START || cursor > input.length()) {
+        if (!isPlayArgument(input, cursor)) {
             return Collections.emptyList();
         }
         final String query = input.substring(ARGUMENT_START, cursor).toLowerCase(Locale.ROOT);
-        if (query.chars().anyMatch(Character::isWhitespace)) {
-            return Collections.emptyList();
-        }
         final List<PlayCode> matches = new ArrayList<>();
         for (PlayCode entry : this.entries.values()) {
             if (entry.matches(query)) {

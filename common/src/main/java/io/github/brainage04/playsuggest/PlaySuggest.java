@@ -32,7 +32,9 @@ public final class PlaySuggest {
             final String input,
             final int cursor) {
         final ServerData current = client.getCurrentServer();
-        if (current == null || !settings.allows(current.ip)) {
+        if (current == null
+                || !settings.allows(current.ip)
+                || !PlayCatalogue.isPlayArgument(input, cursor)) {
             return server;
         }
         final PlayCatalogue catalogue = settings.catalogue();

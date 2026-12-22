@@ -21,10 +21,13 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.commands.Commands;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** A fresh, offline local server only. No public server or owner's instance is used. */
 @SuppressWarnings("UnstableApiUsage")
 public final class PlaySuggestGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PlaySuggest.MOD_ID);
     private static final AtomicReference<String> RECEIVED = new AtomicReference<>();
     private static final AtomicReference<String> ECHO_RECEIVED = new AtomicReference<>();
 
@@ -110,6 +113,9 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                                                                 .equals("Custom Local Queue")),
                         "entry added through the real configuration file is suggested");
                 context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+                LOGGER.info(
+                        "PlaySuggest GameTest PASS: configured localhost; /play bri shows duels_bridge_duel (The Bridge Duel); server suggestion retained; command tree unchanged; server received '{}'; unrelated suggestions and command unchanged; config entry present",
+                        RECEIVED.get());
             } finally {
                 ClientGameTestServers.disconnectFromDedicatedServer(context);
             }

@@ -24,6 +24,7 @@ public final class PlayCompletion {
             String currentServer) {
         if (!settings.allows(currentServer)) return new Result(server, Collections.emptyList());
         List<PlayCode> matches = settings.catalogue().matching(input, cursor);
+        if (matches.isEmpty()) return new Result(server, Collections.emptyList());
         Set<String> existing = new HashSet<>();
         for (String entry : server) existing.add(key(entry));
         List<String> combined = new ArrayList<>(Arrays.asList(server));
