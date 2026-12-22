@@ -67,7 +67,8 @@ public final class PlaySuggestSettings {
                 Files.createDirectories(path.getParent());
                 Files.write(path, DEFAULT_CONFIG.getBytes(StandardCharsets.UTF_8));
             }
-            try (Reader reader = new InputStreamReader(Files.newInputStream(path), StandardCharsets.UTF_8)) {
+            try (Reader reader =
+                    new InputStreamReader(Files.newInputStream(path), StandardCharsets.UTF_8)) {
                 config.load(reader);
             }
         } catch (IOException | IllegalArgumentException exception) {

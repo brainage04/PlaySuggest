@@ -98,7 +98,8 @@ class PlaySuggestSettingsTest {
     void aByteThatIsNotUtf8KeepsTheRestOfTheConfig() throws IOException {
         Files.createDirectories(this.config.getParent());
         Files.write(
-                this.config, "servers=\nplay.one=Caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
+                this.config,
+                "servers=\nplay.one=Caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
         assertFalse(PlaySuggestSettings.load(this.config).allows("hypixel.net"));
     }
 
