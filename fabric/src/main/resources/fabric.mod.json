@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Adds named Hypixel /play suggestions without changing the server command tree.",
+  "authors": [
+    "brainage04"
+  ],
+  "license": "MIT",
+  "icon": "assets/playsuggest/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.brainage04.playsuggest.fabric.PlaySuggestFabric"
+    ]
+  },
+  "mixins": [
+    "playsuggest.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}

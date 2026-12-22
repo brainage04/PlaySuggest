@@ -1,0 +1,48 @@
+// NeoForge-only sources: entrypoint and META-INF/neoforge.mods.toml. The development-only
+// client checks live in the gametest source set, which the conventions put on the mod's
+// development classpath; they are not part of the release jar.
+
+// NeoForge has no client GameTest framework, so the client checks assert the loader wiring,
+// the mixin application and the shared logic in a real client. Run it under a plain xvfb-run:
+// OpenGL cannot get a GLX visual there, so the client falls back to Vulkan and still runs:
+//   env -u WAYLAND_DISPLAY SDL_VIDEO_DRIVER=x11 xvfb-run -a ./gradlew :neoforge:runClientChecks
+loom {
+    runs {
+        clientChecks {
+            client()
+            configName = 'NeoForge Client Checks'
+            runDir 'build/run/clientChecks'
+            property 'playsuggest.clientChecks', 'true'
+            // The checks run offline; DevAuth must not wait for a browser login.
+            property 'devauth.enabled', 'false'
+            vmArgs '-Xmx2G'
+        }
+    }
+}
+
+tasks.named('runClientChecks') {
+    dependsOn 'gametestClasses'
+    timeout = java.time.Duration.ofMinutes(10)
+    doFirst {
+        delete file('build/run/clientChecks/result.txt')
+        delete file('build/run/clientChecks/saves/playsuggest-checks')
+        // The checks prove the mod writes a fresh configuration and reloads it at login, so the
+        // previous run's file must not be there.
+        delete file('build/run/clientChecks/config/playsuggest.properties')
+        def options = file('build/run/clientChecks/options.txt')
+        options.parentFile.mkdirs()
+        options.text = 'soundCategory_master:0.0\npauseOnLostFocus:false\n'
+        // The early loading window asks for a visual headless Xvfb does not offer; the game's
+        // own window works there, so the checks run without the early window.
+        def fmlConfig = file('build/run/clientChecks/config/fml.toml')
+        fmlConfig.parentFile.mkdirs()
+        fmlConfig.text = 'earlyWindowControl = false\n'
+    }
+    doLast {
+        def result = file('build/run/clientChecks/result.txt')
+        def text = result.exists() ? result.text : ''
+        if (!text.startsWith('PASS')) {
+            throw new GradleException("NeoForge client checks failed: ${text ?: 'no result'}")
+        }
+    }
+}

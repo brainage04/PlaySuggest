@@ -1,0 +1,29 @@
+plugins {
+    id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+// Fabric-only sources: entrypoint, fabric.mod.json, client GameTest and unit tests.
+
+productionGameTests {
+    // The dedicated test server and the test client share this JVM, as in MapComplete.
+    clientJvmArgs.add('-Xmx3g')
+}
+
+pitest {
+    pitestVersion = '1.30.2'
+    junit5PluginVersion = '1.2.3'
+    targetClasses = ['io.github.brainage04.playsuggest.PlaySuggestSettings']
+    targetTests = ['io.github.brainage04.playsuggest.ServerAllowlistTest', 'io.github.brainage04.playsuggest.PlayCatalogueTest']
+    additionalMutableCodePaths = project(':common').sourceSets.main.output.classesDirs.files
+    threads = 1
+    timeoutConstInMillis = 5000
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+}
+tasks.named('pitest') {
+    dependsOn ':common:classes'
+    // With fabric-loader-junit on the classpath, the tests run but PIT records no coverage, so every mutant counts as
+    // uncovered (seen in SimpleTwitchChat's PIT run). These tests do not need the Fabric loader.
+    def classpath = files(additionalClasspath.from.toList())
+    additionalClasspath.setFrom(classpath.filter { !it.name.startsWith('fabric-loader-junit') })
+}
