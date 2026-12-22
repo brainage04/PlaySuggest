@@ -8,7 +8,7 @@ modId="playsuggest"
 version="${version}"
 displayName="PlaySuggest"
 iconFile="assets/playsuggest/icon.png"
-description="Adds named Hypixel /play suggestions to the client without changing the server command tree."
+description='''Adds autocomplete/suggestions to Hypixel's /play command'''
 authors="brainage04"
 displayURL="https://github.com/brainage04/PlaySuggest"
 
@@ -18,7 +18,7 @@ config="playsuggest.client.mixins.json"
 [[dependencies.playsuggest]]
 modId="neoforge"
 type="required"
-versionRange="[${neoforge_version},)"
+versionRange="[26.3.0.99,)"
 ordering="NONE"
 side="CLIENT"
 

@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "Adds named Hypixel /play suggestions without changing the server command tree.",
+  "description": "Adds autocomplete/suggestions to Hypixel's /play command",
   "authors": [
     "brainage04"
   ],
@@ -19,7 +19,7 @@
     "playsuggest.client.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=${loader_version}",
+    "fabricloader": ">=0.19.5",
     "minecraft": "~${minecraft_version}",
     "java": ">=${java_version}",
     "fabric-api": "*"
