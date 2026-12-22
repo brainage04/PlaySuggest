@@ -1,7 +1,6 @@
 package io.github.brainage04.playsuggest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,41 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class PlaySuggestionsTest {
     @Test
-    void matchesPrefixesAndSubstringsInCodesAndNamesCaseInsensitively() throws Exception {
-        final PlayCatalogue catalogue = PlayCatalogue.bundled();
-        assertTrue(
-                PlaySuggestions.filter(catalogue, "bedwars_eight").stream()
-                        .allMatch(entry -> entry.code().startsWith("bedwars_eight")));
-        assertTrue(
-                PlaySuggestions.filter(catalogue, "BrIdGe").stream()
-                        .anyMatch(entry -> entry.code().equals("duels_bridge_duel")));
-        assertTrue(
-                PlaySuggestions.filter(catalogue, "Blocking").stream()
-                        .anyMatch(entry -> entry.code().equals("arcade_day_one")));
-        assertEquals(178, PlaySuggestions.filter(catalogue, "").size());
-        assertTrue(PlaySuggestions.filter(catalogue, "does_not_exist").isEmpty());
-    }
-
-    @Test
-    void onlyFirstPlayArgumentIsHandled() {
-        assertTrue(PlaySuggestions.isPlayArgument("/play ", 6));
-        assertTrue(PlaySuggestions.isPlayArgument("/play bri", 9));
-        for (String input :
-                List.of(
-                        "/play",
-                        "/player bri",
-                        "/say bri",
-                        "play bri",
-                        "/play bri more",
-                        "/lobby bri")) {
-            assertFalse(PlaySuggestions.isPlayArgument(input, input.length()), input);
-        }
-        assertFalse(PlaySuggestions.isPlayArgument("/play bri", 4));
-        assertFalse(PlaySuggestions.isPlayArgument("/play bri", 99));
-    }
-
-    @Test
-    void appendsContainsMatchesWithTooltipsAndPreservesServerSuggestions() throws Exception {
+    void appendsContainsMatchesWithTooltipsAndPreservesServerSuggestions() {
         final String input = "/play bri";
         final Suggestion original =
                 new Suggestion(
@@ -70,7 +35,7 @@ class PlaySuggestionsTest {
     }
 
     @Test
-    void duplicateServerEntryIsNotRepeatedOrChanged() throws Exception {
+    void duplicateServerEntryIsNotRepeatedOrChanged() {
         final String input = "/play bri";
         final Suggestion original =
                 new Suggestion(
@@ -88,7 +53,7 @@ class PlaySuggestionsTest {
     }
 
     @Test
-    void unrelatedOrUnmatchedResultsAreReturnedUntouched() throws Exception {
+    void unrelatedOrUnmatchedResultsAreReturnedUntouched() {
         final Suggestions server = Suggestions.empty().join();
         final PlayCatalogue catalogue = PlayCatalogue.bundled();
         assertSame(server, PlaySuggestions.add(server, "/say bri", 8, catalogue));
@@ -96,7 +61,7 @@ class PlaySuggestionsTest {
     }
 
     @Test
-    void cursorReplacementPreservesTextAfterTheCursor() throws Exception {
+    void cursorReplacementPreservesTextAfterTheCursor() {
         final String input = "/play bri suffix";
         final Suggestions suggestions =
                 PlaySuggestions.add(Suggestions.empty().join(), input, 9, PlayCatalogue.bundled());

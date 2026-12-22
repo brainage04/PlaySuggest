@@ -13,7 +13,7 @@ pitest {
     pitestVersion = '1.30.2'
     junit5PluginVersion = '1.2.3'
     targetClasses = ['io.github.brainage04.playsuggest.PlaySuggestSettings']
-    targetTests = ['io.github.brainage04.playsuggest.ServerAllowlistTest', 'io.github.brainage04.playsuggest.PlayCatalogueTest']
+    targetTests = ['io.github.brainage04.playsuggest.PlaySuggestSettingsTest']
     additionalMutableCodePaths = project(':common').sourceSets.main.output.classesDirs.files
     threads = 1
     timeoutConstInMillis = 5000

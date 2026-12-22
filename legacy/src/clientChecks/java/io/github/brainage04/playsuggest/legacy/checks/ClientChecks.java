@@ -1,7 +1,6 @@
 package io.github.brainage04.playsuggest.legacy.checks;
 
-import io.github.brainage04.playsuggest.legacy.PlayCatalogue;
-import io.github.brainage04.playsuggest.legacy.PlayCompletion;
+import io.github.brainage04.playsuggest.PlayCatalogue;
 import io.github.brainage04.playsuggest.legacy.PlaySuggestLegacy;
 import java.io.File;
 import java.lang.reflect.Field;
@@ -127,7 +126,7 @@ public final class ClientChecks {
         input.setText("/play bri");
         set(chat, "waitingOnAutocomplete", false);
         chat.onAutocompleteResponse(new String[] {"bridge_server"});
-        String first = PlayCompletion.filter(PlayCatalogue.bundled(), "bri").get(0).code();
+        String first = PlayCatalogue.bundled().matching("/play bri", 9).get(0).code();
         String later = "Try " + first + " after the game";
         minecraft.ingameGUI.getChatGUI().printChatMessage(new ChatComponentText(later));
         String shown = lastChatLine(minecraft);

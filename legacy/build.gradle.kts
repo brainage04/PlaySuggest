@@ -32,9 +32,13 @@ val shadowImpl: Configuration by configurations.creating {
     configurations.implementation.get().extendsFrom(this)
 }
 
-// One source of truth for the bundled /play codes, shared with the 26.3 modules.
+// The queue list, the search and the config file are shared with the 26.3 modules.
 val sharedFiles: List<File> = listOf("playsuggest-codes.properties")
     .map { rootProject.file("../common/src/main/resources/$it") }
+sourceSets.main {
+    java.srcDir("../common/src/main/java")
+    java.include("**/legacy/**", "**/PlayCatalogue.java", "**/PlayCode.java", "**/PlaySuggestSettings.java")
+}
 sharedFiles.forEach { require(it.isFile) { "Missing the shared resource ${it.absolutePath}" } }
 
 dependencies {

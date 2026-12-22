@@ -7,7 +7,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-@Mod(value = "playsuggest", dist = Dist.CLIENT)
+@Mod(value = PlaySuggest.MOD_ID, dist = Dist.CLIENT)
 public final class PlaySuggestNeoForge {
     public PlaySuggestNeoForge() {
         PlaySuggest.initialize(FMLPaths.CONFIGDIR.get());

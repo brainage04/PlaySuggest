@@ -15,7 +15,7 @@ The two builds are separate because Essential Loom (Forge 1.8.9) and Architectur
 
 - `:fabric:runProductionClientGameTest` runs the packaged mod in a real client with an offline local dedicated server: `/play bri` shows `duels_bridge_duel`, its name is the tooltip, the server's own suggestion is kept, the command tree is unchanged, and the server receives exactly `play bri`
 - `:neoforge:build` compiles the NeoForge module and its mixin metadata
-- `:fabric:pitest` mutates `PlaySuggestSettings` (the server allowlist and the config file) against `ServerAllowlistTest` and `PlayCatalogueTest` and writes a report to `fabric/build/reports/pitest/`. It is not part of `check` and fails nothing
+- `:fabric:pitest` mutates `PlaySuggestSettings` (the server allowlist and the config file) against `PlaySuggestSettingsTest` and writes a report to `fabric/build/reports/pitest/`. It is not part of `check` and fails nothing
 
 ### NeoForge client checks
 
@@ -39,7 +39,7 @@ ALSOFT_DRIVERS=null xvfb-run -a ./gradlew build runClientChecks
 - `build` compiles the mod, runs the JUnit tests for the Java 8 logic and produces the remapped jar in `legacy/build/libs`. `MixinRefmapTest` reads the generated refmap and fails unless the mixins' two method selectors and the chat input accessor map to their production (srg) names, because the development client resolves MCP names without a refmap and so cannot notice a broken one
 - `runClientChecks` loads a separate test-only Forge mod in a real 1.8.9 client (through `--mods`. It is never part of the release jar) and checks the real mixin: a GuiChat, and a subclass of it as chat mods use, with a stubbed server address and a stubbed tab-completion answer gain `duels_bridge_duel`, keep the server's entry, print the added name in the candidate list, leave singleplayer and unrelated commands untouched, and the added names are never appended to a later unrelated chat line. The configuration file is found too. Results are written to `build/client-checks/result.txt`. A missing or failing result fails the task, which times out after five minutes
 - Headless runs need `Xvfb` and the `xrandr` command (`x11-xserver-utils` on Ubuntu). Use the outer `xvfb-run`. Essential Loom's own Xvfb wrapper is turned off because it drops the Java classpath
-- The bundled `/play` codes are copied from `common/src/main/resources/playsuggest-codes.properties` at build time, so there is one list for all editions
+- The build compiles `PlayCatalogue`, `PlayCode` and `PlaySuggestSettings` from `common/src/main/java` and copies `playsuggest-codes.properties` from `common/src/main/resources`, so all editions share one queue list, search and config file. Those three classes stay Java 8 code
 - Essential Loom 1.15.50 passes the Mixin annotation processor no mappings for Forge 1.8.9, so member selectors cannot be remapped and no refmap is written. The build inverts the `mappings-srg-named.srg` that Loom generates into `build/playsuggest/mcp-to-srg.srg`, passes it as `-AreobfSrgFile` together with `-AoutRefMapFile`, and the processor then writes the production refmap that Loom remaps for development runs. The mixin therefore uses MCP selectors and reads the chat input field through the accessor `GuiChatAccessor`, because `@Shadow` fields are not remapped by this processor
 
 ## Bundled codes and the games snapshot

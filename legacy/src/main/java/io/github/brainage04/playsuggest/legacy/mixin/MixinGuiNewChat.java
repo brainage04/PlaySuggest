@@ -1,6 +1,6 @@
 package io.github.brainage04.playsuggest.legacy.mixin;
 
-import io.github.brainage04.playsuggest.legacy.PlayCode;
+import io.github.brainage04.playsuggest.PlayCode;
 import io.github.brainage04.playsuggest.legacy.PlaySuggestLegacy;
 import java.util.Collections;
 import java.util.List;

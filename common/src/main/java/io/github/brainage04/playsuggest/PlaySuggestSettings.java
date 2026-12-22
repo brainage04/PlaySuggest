@@ -11,45 +11,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-public record PlaySuggestSettings(List<String> servers, PlayCatalogue catalogue) {
-    private static final Logger LOGGER = LoggerFactory.getLogger("playsuggest");
+/**
+ * The config file. Java 8 code with log4j, because the 1.8.9 build compiles this file too and that
+ * game has no slf4j.
+ */
+public final class PlaySuggestSettings {
+    private static final Logger LOGGER = LogManager.getLogger("playsuggest");
+    private static final PlayCatalogue BUNDLED = PlayCatalogue.bundled();
     private static final String CODE_KEY_PREFIX = "play.";
     private static final String DEFAULT_SERVERS = "hypixel.net,*.hypixel.net";
     private static final String DEFAULT_CONFIG =
-            """
-            # Allowed server hosts, comma-separated. *.example.net matches subdomains only.
-            # Ports are ignored. An empty list disables the mod. Changes apply on reconnect.
-            servers=%s
-            # Add a queue or override a bundled name with play.CODE=Human name, for example:
-            # play.bedwars_eight_one=Bed Wars Solo
-            """
-                    .formatted(DEFAULT_SERVERS);
+            "# Allowed server hosts, comma-separated. *.example.net matches subdomains only.\n"
+                    + "# Ports are ignored. An empty list disables the mod. Changes apply on reconnect.\n"
+                    + "servers="
+                    + DEFAULT_SERVERS
+                    + "\n"
+                    + "# Add a queue or override a bundled name with play.CODE=Human name, for example:\n"
+                    + "# play.bedwars_eight_one=Bed Wars Solo\n";
 
-    public PlaySuggestSettings {
-        servers = List.copyOf(servers);
-    }
+    private final List<String> servers = new ArrayList<>();
+    private final PlayCatalogue catalogue;
 
-    public static PlaySuggestSettings defaults(final PlayCatalogue catalogue) {
-        return new PlaySuggestSettings(List.of(DEFAULT_SERVERS.split(",")), catalogue);
-    }
-
-    public static PlaySuggestSettings load(final Path path, final PlayCatalogue bundled)
-            throws IOException {
-        if (!Files.exists(path)) {
-            Files.createDirectories(path.getParent());
-            Files.writeString(path, DEFAULT_CONFIG, StandardCharsets.UTF_8);
-        }
-        final Properties config = new Properties();
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            config.load(reader);
-        }
-        final List<String> servers = new ArrayList<>();
+    public PlaySuggestSettings(final Properties config) {
         for (String server : config.getProperty("servers", DEFAULT_SERVERS).split(",")) {
-            if (!server.isBlank()) {
-                servers.add(host(server));
+            if (!server.trim().isEmpty()) {
+                this.servers.add(host(server));
             }
         }
         final Map<String, String> overrides = new LinkedHashMap<>();
@@ -63,12 +52,34 @@ public record PlaySuggestSettings(List<String> servers, PlayCatalogue catalogue)
                 overrides.put(code, name);
             } else {
                 LOGGER.warn(
-                        "Skipping {} in {}: codes use a-z, 0-9 and _ and names cannot be blank",
-                        key,
-                        path);
+                        "Skipping {} in the config: codes use a-z, 0-9 and _ and names cannot be blank",
+                        key);
             }
         }
-        return new PlaySuggestSettings(servers, bundled.override(overrides));
+        this.catalogue = BUNDLED.override(overrides);
+    }
+
+    /** Reads the config file and creates it first if it is missing. */
+    public static PlaySuggestSettings load(final Path path) {
+        final Properties config = new Properties();
+        try {
+            if (!Files.exists(path)) {
+                Files.createDirectories(path.getParent());
+                Files.write(path, DEFAULT_CONFIG.getBytes(StandardCharsets.UTF_8));
+            }
+            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                config.load(reader);
+            }
+        } catch (IOException | IllegalArgumentException exception) {
+            LOGGER.error(
+                    "Cannot read {}; using bundled defaults until reconnect", path, exception);
+            config.clear();
+        }
+        return new PlaySuggestSettings(config);
+    }
+
+    public PlayCatalogue catalogue() {
+        return this.catalogue;
     }
 
     public boolean allows(final String address) {
@@ -90,7 +101,7 @@ public record PlaySuggestSettings(List<String> servers, PlayCatalogue catalogue)
     }
 
     private static String host(final String address) {
-        String host = address.strip().toLowerCase(Locale.ROOT);
+        String host = address.trim().toLowerCase(Locale.ROOT);
         if (host.startsWith("[")) {
             final int close = host.indexOf(']');
             if (close >= 0) {

@@ -7,6 +7,10 @@
   "authors": [
     "brainage04"
   ],
+  "contact": {
+    "homepage": "https://github.com/brainage04/PlaySuggest",
+    "sources": "https://github.com/brainage04/PlaySuggest"
+  },
   "license": "MIT",
   "icon": "assets/playsuggest/icon.png",
   "environment": "client",

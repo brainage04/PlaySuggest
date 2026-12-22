@@ -1,7 +1,8 @@
 package io.github.brainage04.playsuggest.legacy;
 
+import io.github.brainage04.playsuggest.PlayCode;
+import io.github.brainage04.playsuggest.PlaySuggestSettings;
 import java.io.File;
-import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -11,8 +12,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Mod(
         modid = "playsuggest",
@@ -21,8 +20,6 @@ import org.apache.logging.log4j.Logger;
         clientSideOnly = true,
         acceptedMinecraftVersions = "[1.8.9]")
 public final class PlaySuggestLegacy {
-    public static final Logger LOGGER = LogManager.getLogger("playsuggest");
-    private static PlayCatalogue bundled;
     private static volatile PlaySuggestSettings settings;
     private static volatile List<PlayCode> lastAdded = Collections.emptyList();
 
@@ -49,11 +46,6 @@ public final class PlaySuggestLegacy {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        try {
-            bundled = PlayCatalogue.bundled();
-        } catch (IOException exception) {
-            throw new IllegalStateException("Cannot load PlaySuggest's bundled catalogue", exception);
-        }
         reload();
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -63,15 +55,7 @@ public final class PlaySuggestLegacy {
         reload();
     }
 
-    public static synchronized void reload() {
-        PlayCatalogue catalogue = bundled;
-        if (catalogue == null) return;
-        try {
-            settings = PlaySuggestSettings.load(configFile(), catalogue);
-        } catch (IOException | IllegalArgumentException exception) {
-            LOGGER.error(
-                    "Cannot read {}; using bundled defaults until reconnect", configFile(), exception);
-            settings = PlaySuggestSettings.defaults(catalogue);
-        }
+    private static void reload() {
+        settings = PlaySuggestSettings.load(configFile().toPath());
     }
 }

@@ -109,9 +109,6 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                                                                 .equals("Custom Local Queue")),
                         "entry added through the real configuration file is suggested");
                 context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-                PlaySuggest.LOGGER.info(
-                        "PlaySuggest GameTest PASS: configured localhost; /play bri shows duels_bridge_duel (The Bridge Duel); server suggestion retained; command tree unchanged; server received '{}'; unrelated suggestions and command unchanged; config entry present",
-                        RECEIVED.get());
             } finally {
                 ClientGameTestServers.disconnectFromDedicatedServer(context);
             }

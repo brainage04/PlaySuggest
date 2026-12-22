@@ -1,11 +1,12 @@
 package io.github.brainage04.playsuggest.legacy;
 
+import io.github.brainage04.playsuggest.PlayCode;
+import io.github.brainage04.playsuggest.PlaySuggestSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -15,35 +16,14 @@ public final class PlayCompletion {
 
     private PlayCompletion() {}
 
-    public static boolean isPlayArgument(String input, int cursor) {
-        if (!input.startsWith("/play ") || cursor < 6 || cursor > input.length()) return false;
-        for (int index = 6; index < cursor; index++) {
-            if (Character.isWhitespace(input.charAt(index))) return false;
-        }
-        return true;
-    }
-
-    public static List<PlayCode> filter(PlayCatalogue catalogue, String query) {
-        String needle = query.toLowerCase(Locale.ROOT);
-        List<PlayCode> matches = new ArrayList<>();
-        for (PlayCode entry : catalogue.entries()) {
-            if (entry.matches(needle)) matches.add(entry);
-        }
-        return matches;
-    }
-
     public static Result merge(
             String[] server,
             String input,
             int cursor,
             PlaySuggestSettings settings,
             String currentServer) {
-        if (settings == null
-                || currentServer == null
-                || !settings.allows(currentServer)
-                || !isPlayArgument(input, cursor)) return new Result(server, Collections.emptyList());
-        List<PlayCode> matches = filter(settings.catalogue(), input.substring(6, cursor));
-        if (matches.isEmpty()) return new Result(server, Collections.emptyList());
+        if (!settings.allows(currentServer)) return new Result(server, Collections.emptyList());
+        List<PlayCode> matches = settings.catalogue().matching(input, cursor);
         Set<String> existing = new HashSet<>();
         for (String entry : server) existing.add(key(entry));
         List<String> combined = new ArrayList<>(Arrays.asList(server));
