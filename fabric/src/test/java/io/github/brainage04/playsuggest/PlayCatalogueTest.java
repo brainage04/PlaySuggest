@@ -40,7 +40,11 @@ class PlayCatalogueTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"BrIdGe, duels_bridge_duel", "Blocking, arcade_day_one", "eight_o, bedwars_eight_one"})
+    @CsvSource({
+        "BrIdGe, duels_bridge_duel",
+        "Blocking, arcade_day_one",
+        "eight_o, bedwars_eight_one"
+    })
     void searchesCodesAndNamesIgnoringCase(final String query, final String expected) {
         assertTrue(codes("/play " + query).contains(expected));
     }

@@ -71,8 +71,7 @@ public final class PlaySuggestSettings {
                 config.load(reader);
             }
         } catch (IOException | IllegalArgumentException exception) {
-            LOGGER.error(
-                    "Cannot read {}; using bundled defaults until reconnect", path, exception);
+            LOGGER.error("Cannot read {}; using bundled defaults until reconnect", path, exception);
             config.clear();
         }
         return new PlaySuggestSettings(config);
