@@ -2,6 +2,9 @@ package io.github.brainage04.playsuggest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestMouse;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestPlayerActions;
@@ -15,10 +18,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,25 +36,27 @@ import net.minecraft.world.phys.Vec2;
 /**
  * The film of PlaySuggest: a player queues for games from the chat, first without the mod's
  * suggestions and then with them. The local server stands in for Hypixel: it takes every {@code
- * /play} code and suggests none, as Hypixel does.
+ * /play} code, and suggests a code of its own in one scene.
  */
 @SuppressWarnings("UnstableApiUsage") // Fabric's GameTest API is marked unstable
 public final class PlaySuggestShowcase {
-    private static final String ELSEWHERE = "servers=\n";
-    private static final String ALLOWED = "servers=localhost\n";
-    private static final String OWN_QUEUE = ALLOWED + "play.winter_party=Winter Party\n";
+    private static final String ELSEWHERE = "{\"servers\": []}";
+    private static final String ALLOWED = "{\"servers\": [\"localhost\"]}";
+
+    private static final String SERVER_CODE = "bedwars_christmas";
 
     private static final int VIEW_CHUNKS = 12;
     private static final int LETTER_TICKS = 2;
     private static final int SETTLED_TICKS = 15;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
-    private static final int TIMEOUT_TICKS = 200;
 
     /** The list's place in the chat screen (CommandSuggestions.java in 26.3). */
     private static final int LIST_BOTTOM = 15;
 
     private static final int LIST_ROW = 12;
     private static final int MOST_ROWS = 10;
+
+    private static volatile boolean serverSuggests;
 
     private final ClientGameTestContext context;
 
@@ -98,7 +105,7 @@ public final class PlaySuggestShowcase {
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
 
-        // The server's first command after a start takes longer than a tick.
+        // The first completion of a session took 114 ms on the server, so it happens off camera.
         this.type("/play b");
         this.closeChat();
         this.context.waitTicks(SETTLED_TICKS);
@@ -120,9 +127,9 @@ public final class PlaySuggestShowcase {
                 "Point at a code to read the game's name, and click it",
                 () -> {
                     this.type("/play bedwars_e");
-                    this.pointAt("/play bedwars_e", 0);
-                    this.pointAt("/play bedwars_e", 1);
-                    this.pointAt("/play bedwars_e", 2);
+                    this.pointAtMatch("/play bedwars_e", 0);
+                    this.pointAtMatch("/play bedwars_e", 1);
+                    this.pointAtMatch("/play bedwars_e", 2);
                     ClientGameTestPlayerActions.clickMouse(
                             this.context, InputConstants.MOUSE_BUTTON_LEFT);
                     this.send("bedwars_eight_");
@@ -134,23 +141,72 @@ public final class PlaySuggestShowcase {
                 "Tab fills in the code",
                 () -> {
                     this.type("/play blocking");
-                    this.pointAt("/play blocking", 0);
+                    this.pointAtMatch("/play blocking", 0);
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("arcade_day_one");
                 });
 
-        this.configure(OWN_QUEUE);
+        serverSuggests = true;
+        this.stage(
+                "play.server",
+                "The server's own suggestions stay",
+                "In the same list, with their tooltips",
+                () -> {
+                    this.type("/play bedwars_c");
+                    this.pointAt(SERVER_CODE, 2, 3);
+                    this.press(InputConstants.KEY_TAB);
+                    this.rest(10);
+                    this.closeChat();
+                });
+        serverSuggests = false;
+
+        this.stage(
+                "play.unknown",
+                "A queue PlaySuggest does not know",
+                "winter_party is not in the list",
+                () -> {
+                    this.type("/play winter");
+                    this.rest(24);
+                });
+        this.closeChat();
+
         this.stage(
                 "play.own",
                 "Add queues of your own",
-                "One line in config/playsuggest.properties",
+                "/playsuggest config queues set <code> <name>",
                 () -> {
+                    this.type("/playsuggest config queues set winter_party Winter Party");
+                    this.press(InputConstants.KEY_RETURN);
+                    ClientGameTestCommands.awaitChat(this.context, "winter_party (Winter Party)");
                     this.type("/play winter");
-                    this.pointAt("/play winter", 0);
+                    this.pointAt("winter_party", 0, 1);
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("winter_party");
+                });
+        this.stage(
+                "play.rename",
+                "Or give a queue your own name",
+                "The same command renames bedwars_castle",
+                () -> {
+                    this.type("/playsuggest config queues set bedwars_castle Castle Night");
+                    this.press(InputConstants.KEY_RETURN);
+                    ClientGameTestCommands.awaitChat(this.context, "bedwars_castle (Castle Night)");
+                    this.type("/play bedwars_cas");
+                    this.pointAt("bedwars_castle", 0, 1);
+                    this.rest(16);
+                });
+        this.closeChat();
+        this.stage(
+                "play.servers",
+                "Pick the servers it works on",
+                "/playsuggest config servers add <host>",
+                () -> {
+                    this.type("/playsuggest config servers add play.example.net");
+                    this.press(InputConstants.KEY_RETURN);
+                    ClientGameTestCommands.awaitChat(this.context, "localhost, play.example.net");
+                    this.rest(24);
                 });
     }
 
@@ -163,7 +219,6 @@ public final class PlaySuggestShowcase {
         ClientGameTestStages.endStage(this.context, id);
     }
 
-    /** The picture may stand still while the viewer reads it. */
     private void rest(final int ticks) {
         ClientGameTestStages.hold(this.context, ticks);
     }
@@ -195,11 +250,13 @@ public final class PlaySuggestShowcase {
         this.context.waitForScreen(null);
     }
 
-    /** Rests the cursor behind a code in the open list, where its tooltip covers no code. */
-    private void pointAt(final String typed, final int row) {
+    private void pointAtMatch(final String typed, final int row) {
         final List<PlayCode> matches = PlayCatalogue.bundled().matching(typed, typed.length());
-        final int rows = Math.clamp(matches.size(), 1, MOST_ROWS);
-        final String code = matches.isEmpty() ? typed : matches.get(row).code();
+        this.pointAt(matches.get(row).code(), row, Math.min(matches.size(), MOST_ROWS));
+    }
+
+    /** Rests the cursor behind a code in the open list, where its tooltip covers no code. */
+    private void pointAt(final String code, final int row, final int rows) {
         final Vec2 target =
                 this.context.computeOnClient(
                         client ->
@@ -224,13 +281,21 @@ public final class PlaySuggestShowcase {
                 });
     }
 
+    private static CompletableFuture<Suggestions> suggest(
+            final CommandContext<CommandSourceStack> command, final SuggestionsBuilder builder) {
+        if (serverSuggests && SERVER_CODE.startsWith(builder.getRemaining())) {
+            builder.suggest(SERVER_CODE, Component.literal("Christmas Bed Wars"));
+        }
+        return builder.buildFuture();
+    }
+
     private static void buildLobby(final MinecraftServer server) {
         server.getCommands()
                 .getDispatcher()
                 .register(
                         Commands.literal("play")
                                 .then(
-                                        Commands.argument("code", StringArgumentType.greedyString())
+                                        Commands.argument("code", StringArgumentType.greedyString()).suggests(PlaySuggestShowcase::suggest)
                                                 .executes(
                                                         command -> {
                                                             final String code =
