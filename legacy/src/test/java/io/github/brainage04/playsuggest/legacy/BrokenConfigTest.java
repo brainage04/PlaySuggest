@@ -23,6 +23,8 @@ class BrokenConfigTest {
                     "{",
                     "[]",
                     "null",
+                    "{\"servers\": [example]}",
+                    "{\"servers\": []} []",
                     "{\"queues\": [[null, \"Queue\"]]}",
                     "{\"queues\": {\"one\": \"\\u00zz\"}}"
                 }) {

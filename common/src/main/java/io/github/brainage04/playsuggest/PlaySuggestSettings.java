@@ -4,8 +4,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import java.io.IOException;
-import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,8 +63,14 @@ public final class PlaySuggestSettings {
             DEFAULTS.save(path);
             return DEFAULTS;
         }
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            return new PlaySuggestSettings(parse(GSON.fromJson(reader, JsonElement.class)));
+        // Gson.fromJson takes text without quotes. The adapter does not.
+        try (JsonReader reader =
+                new JsonReader(Files.newBufferedReader(path, StandardCharsets.UTF_8))) {
+            final JsonElement file = GSON.getAdapter(JsonElement.class).read(reader);
+            if (reader.peek() != JsonToken.END_DOCUMENT) {
+                throw new JsonParseException("there is text after the settings");
+            }
+            return new PlaySuggestSettings(parse(file));
         } catch (JsonParseException | NumberFormatException malformed) {
             // Gson 2.2.4 throws the second for a broken Unicode escape.
             throw new IOException(malformed.getMessage(), malformed);
@@ -78,7 +85,7 @@ public final class PlaySuggestSettings {
             LOGGER.error(
                     "Cannot read {}, so the settings stay as they are: {}",
                     path,
-                    exception.toString().replace('\n', ' '));
+                    exception.toString().replaceAll("\\s+", " "));
             return current;
         }
     }
@@ -118,7 +125,7 @@ public final class PlaySuggestSettings {
 
     // Checked by hand, because Gson reads false as "false" and a list of pairs as a map.
     private static Document parse(final JsonElement file) {
-        if (file == null || !file.isJsonObject()) {
+        if (!file.isJsonObject()) {
             throw new JsonParseException("the file is not a JSON object");
         }
         final Document document = new Document();

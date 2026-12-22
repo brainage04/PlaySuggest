@@ -134,6 +134,8 @@ class PlaySuggestSettingsTest {
                 "{\"servers\": \"localhost\"}",
                 "{\"servers\": [null]}",
                 "{\"servers\": [false]}",
+                "{\"servers\": [example]}",
+                "{\"servers\": []} []",
                 "{\"queues\": [[null, \"Queue\"]]}",
                 "{\"queues\": {\"one\": \"\\u00zz\"}}",
                 "{\"queues\": null}",
