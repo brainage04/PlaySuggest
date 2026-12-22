@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.GameTestRecorderEnvironment;
 import java.io.IOException;
@@ -42,7 +43,9 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
         final byte[] before;
         try {
             before = Files.exists(config) ? Files.readAllBytes(config) : null;
-            Files.writeString(config, "servers=localhost\nplay.custom_local=Custom Local Queue\n");
+            Files.writeString(
+                    config,
+                    "{\"servers\": [\"localhost\"], \"queues\": {\"custom_local\": \"Custom Local Queue\"}}");
         } catch (IOException exception) {
             throw new AssertionError("Cannot configure isolated local test", exception);
         }
@@ -118,6 +121,7 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                                                                 .equals("Custom Local Queue")),
                         "entry added through the real configuration file is suggested");
                 context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+                checkConfigCommand(context, config);
                 LOGGER.info(
                         "PlaySuggest GameTest PASS: configured localhost; /play bri shows duels_bridge_duel (The Bridge Duel); server suggestion retained; command tree unchanged; server received '{}'; unrelated suggestions and command unchanged; config entry present",
                         RECEIVED.get());
@@ -135,6 +139,40 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                 throw new AssertionError("Cannot restore isolated test config", exception);
             }
         }
+    }
+
+    private static void checkConfigCommand(final ClientGameTestContext context, final Path config) {
+        try {
+            config(context, "queues set winter_party Winter Party", "winter_party (Winter Party)");
+            openCommand(context, "/play winter");
+            awaitSuggestions(context, "winter_party");
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            config(context, "queues set Winter Party", "A code uses only a-z, 0-9 and _.");
+            config(context, "queues remove winter_party", "queues: custom_local");
+            config(context, "servers add *.example.net", "servers: localhost, *.example.net");
+            config(context, "servers remove *.example.net", "servers: localhost");
+            final String saved = Files.readString(config);
+            check(
+                    !saved.contains("winter_party"),
+                    "a removed queue is still in the file: " + saved);
+            check(!saved.contains("example"), "a removed server is still in the file: " + saved);
+
+            final String broken = "{\"server\": []}";
+            Files.writeString(config, broken);
+            config(context, "reload", "could not be read or saved, so nothing changed");
+            config(context, "servers add example.net", "could not be read or saved");
+            config(context, "status", "queues: custom_local (Custom Local Queue)");
+            check(Files.readString(config).equals(broken), "a broken file was overwritten");
+        } catch (IOException exception) {
+            throw new AssertionError(exception);
+        }
+    }
+
+    private static void config(
+            final ClientGameTestContext context, final String arguments, final String reply) {
+        ClientGameTestCommands.clearChat(context);
+        ClientGameTestCommands.runCommand(context, "playsuggest config " + arguments);
+        ClientGameTestCommands.awaitChat(context, reply);
     }
 
     private static void registerCommands(final TestDedicatedServerContext server) {

@@ -1,6 +1,6 @@
 # PlaySuggest verification map
 
-Use `skill://verify-playsuggest` once with empty client data. The isolated server supplies two commands. The batch writes `servers=localhost` before connecting. Keep other clients out of this checkout. Report the command and corresponding PASS clause for each route. This run covers Fabric chat, not public matchmaking, NeoForge or legacy Forge.
+Use `skill://verify-playsuggest` once with empty client data. The isolated server supplies two commands. The batch allows `localhost` in the config before connecting. Keep other clients out of this checkout. Report the command and corresponding PASS clause for each route. This run covers Fabric chat, not public matchmaking, NeoForge or legacy Forge.
 
 ## Features
 

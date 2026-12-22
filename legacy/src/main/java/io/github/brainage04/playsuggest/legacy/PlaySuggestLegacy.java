@@ -20,11 +20,11 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent;
         clientSideOnly = true,
         acceptedMinecraftVersions = "[1.8.9]")
 public final class PlaySuggestLegacy {
-    private static volatile PlaySuggestSettings settings;
+    private static volatile PlaySuggestSettings settings = PlaySuggestSettings.DEFAULTS;
     private static volatile List<PlayCode> lastAdded = Collections.emptyList();
 
     public static File configFile() {
-        return new File(Minecraft.getMinecraft().mcDataDir, "config/playsuggest.properties");
+        return new File(Minecraft.getMinecraft().mcDataDir, "config/playsuggest.json");
     }
 
     public static PlaySuggestSettings settings() {
@@ -56,6 +56,6 @@ public final class PlaySuggestLegacy {
     }
 
     private static void reload() {
-        settings = PlaySuggestSettings.load(configFile().toPath());
+        settings = PlaySuggestSettings.load(configFile().toPath(), settings);
     }
 }

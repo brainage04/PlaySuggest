@@ -71,7 +71,7 @@ public final class ClientChecks {
     private void checks(Minecraft minecraft) throws Exception {
         File config = PlaySuggestLegacy.configFile();
         check(config.isFile(), "configuration is not created at " + config);
-        check(read(config).contains("servers=hypixel.net"), "default allowlist is missing");
+        check(read(config).contains("\"hypixel.net\""), "default allowlist is missing");
         pass("configuration file");
 
         ServerData saved = minecraft.getCurrentServerData();
