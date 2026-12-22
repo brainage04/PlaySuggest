@@ -8,7 +8,7 @@ A configured code appears with its own name.
 
 ## How to get to it (user POV)
 
-Add `play.custom_local=Custom Local Queue` to `config/playsuggest.properties` before joining localhost.
+Run `/playsuggest config queues set custom_local Custom Local Queue`, or add it under `queues` in `config/playsuggest.json` before joining localhost.
 
 ## Driving it with Fabric GameTest
 

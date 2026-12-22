@@ -9,7 +9,7 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 - **Chat only**: only augments chat completion results, registers no client commands, never edits the server's command tree or outgoing commands and leaves other commands' suggestions alone
 - **Server suggestions kept**: keeps the server's suggestions and their tooltips, including when the server already suggests a bundled code, does not duplicate existing suggestions and waits for the server's async completions before showing the merged result
 - **Allowlist**: single-player and every server address that is not on the `servers` allowlist stay unaffected
-- **Own codes and names**: `play.CODE` config entries add codes or override bundled names without replacing the rest of the list
+- **Own codes and names**: `queues` in the config adds codes or overrides bundled names without replacing the rest of the list
 - **Forge 1.8.9 edition**: adds its codes to the server's tab-complete answer before vanilla shows or cycles it, so the server's answer is still required as in vanilla
 
 ## Requirements
@@ -21,14 +21,19 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 ## Commands
 
 - `Tab` - shows queue suggestions after `/play ` on an allowed server, and Tab or a click on a suggestion uses Minecraft's normal completion behaviour
+- `/playsuggest config [status]` - shows every setting, and `servers` and `queues` also take `status`
+- `/playsuggest config servers add | remove <host>` - changes the servers with suggestions
+- `/playsuggest config queues set <code> <name>` - adds a queue or renames a bundled one
+- `/playsuggest config queues remove <code>` - removes your queue or name
+- `/playsuggest config reload` - reads the config file again
 
 ## Config
 
-`config/playsuggest.properties` is created on first start on every edition and is read again when you reconnect. Edit it as UTF-8 text.
+Settings are stored in `config/playsuggest.json`, which is created on first start on every edition and read again when you join a server. The commands work on Minecraft 26.3. On 1.8.9, edit the file.
 
-- `servers` - a comma-separated allowlist of hostnames, `hypixel.net,*.hypixel.net` by default, where ports are ignored, an exact host matches only that host, `*.hypixel.net` matches subdomains but not lookalikes such as `evilhypixel.net`, matching ignores case and a trailing dot, an empty value disables the additions, and a private local test server needs `localhost` or `127.0.0.1` added
-- `play.CODE` - adds a code or overrides a bundled name, for example `play.bedwars_eight_one=Bed Wars Solo` or `play.custom_queue=My Custom Queue`, with lowercase letters, digits and underscores in codes, no blank names, and a line that breaks these rules logged and skipped while the others still apply
-- An unreadable file is logged and the bundled defaults apply until the next reconnect, and the file is not overwritten
+- `servers` - the servers with suggestions, `hypixel.net` and `*.hypixel.net` by default, where `*.` matches subdomains only, ports are ignored and an empty list turns the mod off
+- `queues` - your own codes and names, such as `{"custom_queue": "My Custom Queue"}`, where a code uses lowercase letters, digits and underscores, a bundled code gets your name, and an invalid entry is skipped
+- A file that cannot be read or has an unknown key stays untouched, and the current settings stay, or the defaults at startup
 
 ## Compatibility
 

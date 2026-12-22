@@ -9,11 +9,10 @@ import io.github.brainage04.playsuggest.PlayCode;
 import io.github.brainage04.playsuggest.PlaySuggestSettings;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
 class PlayCompletionTest {
-    private static final PlaySuggestSettings DEFAULTS = new PlaySuggestSettings(new Properties());
+    private static final PlaySuggestSettings DEFAULTS = PlaySuggestSettings.DEFAULTS;
 
     @Test
     void appendsContainsMatchesAfterTheServerEntries() {

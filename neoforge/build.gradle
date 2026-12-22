@@ -28,7 +28,7 @@ tasks.named('runClientChecks') {
         delete file('build/run/clientChecks/saves/playsuggest-checks')
         // The checks prove the mod writes a fresh configuration and reloads it at login, so the
         // previous run's file must not be there.
-        delete file('build/run/clientChecks/config/playsuggest.properties')
+        delete file('build/run/clientChecks/config/playsuggest.json')
         def options = file('build/run/clientChecks/options.txt')
         options.parentFile.mkdirs()
         options.text = 'soundCategory_master:0.0\npauseOnLostFocus:false\n'

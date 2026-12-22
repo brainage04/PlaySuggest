@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -94,14 +93,12 @@ public final class ClientChecks {
         final Path config = PlaySuggest.configPath();
         check(Files.exists(config), "configuration is not created at " + config);
         check(
-                Files.readString(config).contains("servers=hypixel.net"),
+                Files.readString(config).contains("\"hypixel.net\""),
                 "default allowlist is missing from " + config);
         // Nothing else reloads the configuration between start-up and joining a world, so this
         // entry is suggested only if the LoggingIn listener reloads the file.
         Files.writeString(
-                config,
-                "play." + LOGIN_RELOAD_CODE + "=Bridge Login Reload\n",
-                StandardOpenOption.APPEND);
+                config, "{\"queues\": {\"" + LOGIN_RELOAD_CODE + "\": \"Bridge Login Reload\"}}\n");
         final boolean applied =
                 Arrays.stream(CommandSuggestions.class.getDeclaredMethods())
                         .anyMatch(method -> method.getName().contains("playsuggest"));

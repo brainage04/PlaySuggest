@@ -2,10 +2,10 @@ package io.github.brainage04.playsuggest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ class PlaySuggestSettingsTest {
 
     @BeforeEach
     void setUp() {
-        this.config = this.temporary.resolve("config/playsuggest.properties");
+        this.config = this.temporary.resolve("config/playsuggest.json");
     }
 
     @ParameterizedTest
@@ -35,7 +35,8 @@ class PlaySuggestSettingsTest {
                 "alpha.hypixel.net"
             })
     void defaultsAllowHypixel(final String host) {
-        assertTrue(PlaySuggestSettings.load(this.config).allows(host));
+        assertTrue(
+                PlaySuggestSettings.load(this.config, PlaySuggestSettings.DEFAULTS).allows(host));
     }
 
     @ParameterizedTest
@@ -49,12 +50,14 @@ class PlaySuggestSettingsTest {
                 "127.0.0.1"
             })
     void defaultsRejectOtherServers(final String host) {
-        assertFalse(PlaySuggestSettings.load(this.config).allows(host));
+        assertFalse(
+                PlaySuggestSettings.load(this.config, PlaySuggestSettings.DEFAULTS).allows(host));
     }
 
     @Test
     void exactHostsAndIpv6DoNotAllowSubdomains() throws IOException {
-        final PlaySuggestSettings settings = this.load("servers=localhost:25565,::1\n");
+        final PlaySuggestSettings settings =
+                this.load("{\"servers\": [\"localhost:25565\", \"::1\"]}");
         assertTrue(settings.allows("localhost:32100"));
         assertTrue(settings.allows("[::1]:25565"));
         assertFalse(settings.allows("sub.localhost"));
@@ -63,14 +66,25 @@ class PlaySuggestSettingsTest {
 
     @Test
     void firstLoadWritesTheDefaultConfig() throws IOException {
-        PlaySuggestSettings.load(this.config);
-        assertTrue(Files.readString(this.config).contains("servers=hypixel.net,*.hypixel.net\n"));
+        PlaySuggestSettings.load(this.config, PlaySuggestSettings.DEFAULTS);
+        assertEquals(
+                """
+                {
+                  "servers": [
+                    "hypixel.net",
+                    "*.hypixel.net"
+                  ],
+                  "queues": {}
+                }
+                """,
+                Files.readString(this.config));
     }
 
     @Test
     void userEntriesAddAndOverrideQueues() throws IOException {
         final PlayCatalogue catalogue =
-                this.load("play.custom_queue=Café Queue\nplay.mini_normal=Mini Override\n")
+                this.load(
+                                "{\"queues\": {\"custom_queue\": \"Café Queue\", \"mini_normal\": \"Mini Override\"}}")
                         .catalogue();
         assertEquals(BUNDLED_CODES + 1, catalogue.entries().size());
         assertEquals("Café Queue", catalogue.entries().get("custom_queue").name());
@@ -78,41 +92,45 @@ class PlaySuggestSettingsTest {
     }
 
     @Test
-    void badPlayLinesAreSkippedWithoutDroppingTheRestOfTheConfig() throws IOException {
+    void badQueuesAreSkippedWithoutDroppingTheRestOfTheConfig() throws IOException {
         final PlaySuggestSettings settings =
                 this.load(
-                        "servers=myserver.net\nplay.BedWars=Bed Wars\nplay.foo=\nplay.custom_queue=Custom\n");
+                        "{\"servers\": [\"myserver.net\"], \"queues\": {\"BedWars\": \"Bed Wars\", \"foo\": \"\","
+                                + " \"custom_queue\": \"Custom\"}}");
         assertTrue(settings.allows("myserver.net"));
         assertFalse(settings.allows("hypixel.net"));
         assertEquals(BUNDLED_CODES + 1, settings.catalogue().entries().size());
         assertEquals("Custom", settings.catalogue().entries().get("custom_queue").name());
     }
 
+    @Test
+    void emptyServerListDisablesSuggestions() throws IOException {
+        assertFalse(this.load("{\"servers\": []}").allows("hypixel.net"));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"servers=\n", "servers=\nplay.BedWars=Bed Wars\n"})
-    void emptyServerListDisablesSuggestions(final String text) throws IOException {
-        assertFalse(this.load(text).allows("hypixel.net"));
-    }
-
-    @Test
-    void aByteThatIsNotUtf8KeepsTheRestOfTheConfig() throws IOException {
-        Files.createDirectories(this.config.getParent());
-        Files.write(
-                this.config,
-                "servers=\nplay.one=Caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
-        assertFalse(PlaySuggestSettings.load(this.config).allows("hypixel.net"));
-    }
-
-    @Test
-    void unreadableConfigFallsBackToTheDefaults() throws IOException {
-        final PlaySuggestSettings settings = this.load("servers=localhost\nplay.one=\\u00zz\n");
-        assertTrue(settings.allows("hypixel.net"));
-        assertFalse(settings.allows("localhost"));
+    @ValueSource(
+            strings = {
+                "",
+                "{",
+                "[]",
+                "{\"servers\": \"localhost\"}",
+                "{\"servers\": [null]}",
+                "{\"queues\": null}",
+                "{\"queues\": {\"one\": null}}",
+                "{\"servers\": [], \"server\": []}"
+            })
+    void anUnreadableFileKeepsTheCurrentSettingsAndStaysUntouched(final String text)
+            throws IOException {
+        final PlaySuggestSettings current = this.load("{\"servers\": [\"localhost\"]}");
+        Files.writeString(this.config, text);
+        assertSame(current, PlaySuggestSettings.load(this.config, current));
+        assertEquals(text, Files.readString(this.config));
     }
 
     private PlaySuggestSettings load(final String text) throws IOException {
         Files.createDirectories(this.config.getParent());
         Files.writeString(this.config, text);
-        return PlaySuggestSettings.load(this.config);
+        return PlaySuggestSettings.load(this.config, PlaySuggestSettings.DEFAULTS);
     }
 }
