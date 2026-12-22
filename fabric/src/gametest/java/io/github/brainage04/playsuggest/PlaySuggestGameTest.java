@@ -41,6 +41,7 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
         final Properties properties = ClientGameTestServers.flatServerProperties();
         properties.setProperty("view-distance", "2");
         properties.setProperty("simulation-distance", "2");
+        // film-setting: the test opens the suggestion list itself with Tab
         context.runOnClient(client -> client.options.autoSuggestions().set(false));
         try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties)) {
             registerCommands(server);
