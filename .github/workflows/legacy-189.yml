@@ -3,10 +3,16 @@ name: legacy 1.8.9
 on:
   pull_request:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A shared group also drops waiting runs, so each run on main gets a group of its own and none is cancelled.
+concurrency:
+  group: legacy-189-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   forge-189:

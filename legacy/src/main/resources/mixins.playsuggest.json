@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.playsuggest.refmap.json",
   "client": [
+    "GuiChatAccessor",
     "MixinGuiChat",
     "MixinGuiNewChat"
   ],

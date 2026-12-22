@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -41,16 +40,6 @@ public final class PlaySuggestLegacy {
 
     public static void lastAdded(List<PlayCode> added) {
         lastAdded = added;
-    }
-
-    public static GuiTextField chatInputField() {
-        Object screen = Minecraft.getMinecraft().currentScreen;
-        if (screen == null) throw new IllegalStateException("No chat screen is open");
-        try {
-            return (GuiTextField) ChatInputFields.of(screen.getClass()).get(screen);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException("Cannot read the chat input", exception);
-        }
     }
 
     public static String currentServerAddress() {
