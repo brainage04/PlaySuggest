@@ -93,7 +93,7 @@ public final class ConfigCommand {
             PlaySuggest.change(edit);
             return true;
         } catch (IOException failure) {
-            PlaySuggest.LOGGER.warn("Could not change the settings: {}", failure.toString());
+            PlaySuggest.LOGGER.warn("Could not change the settings: {}", PlaySuggestSettings.oneLine(failure));
             reply(
                     "config/playsuggest.json could not be read or saved, so nothing changed."
                             + " The log says why.",

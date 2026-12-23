@@ -85,9 +85,13 @@ public final class PlaySuggestSettings {
             LOGGER.error(
                     "Cannot read {}, so the settings stay as they are: {}",
                     path,
-                    exception.toString().replaceAll("\\s+", " "));
+                    oneLine(exception));
             return current;
         }
+    }
+
+    static String oneLine(final Exception exception) {
+        return exception.toString().replaceAll("\\s+", " ");
     }
 
     public void save(final Path path) throws IOException {
