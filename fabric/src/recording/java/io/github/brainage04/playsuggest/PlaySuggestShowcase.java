@@ -157,7 +157,7 @@ public final class PlaySuggestShowcase {
                     this.pointAt(SERVER_CODE, 2, 3);
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
-                    this.closeChat();
+                    this.send(SERVER_CODE);
                 });
         serverSuggests = false;
 
@@ -247,6 +247,10 @@ public final class PlaySuggestShowcase {
 
     private void closeChat() {
         this.press(InputConstants.KEY_ESCAPE);
+        // With the list open, the first press closes only the list.
+        if (this.context.computeOnClient(client -> client.gui.screen() != null)) {
+            this.press(InputConstants.KEY_ESCAPE);
+        }
         this.context.waitForScreen(null);
     }
 
@@ -295,7 +299,8 @@ public final class PlaySuggestShowcase {
                 .register(
                         Commands.literal("play")
                                 .then(
-                                        Commands.argument("code", StringArgumentType.greedyString()).suggests(PlaySuggestShowcase::suggest)
+                                        Commands.argument("code", StringArgumentType.greedyString())
+                                                .suggests(PlaySuggestShowcase::suggest)
                                                 .executes(
                                                         command -> {
                                                             final String code =
