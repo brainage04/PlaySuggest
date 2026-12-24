@@ -2,14 +2,11 @@ package io.github.brainage04.playsuggest.legacy.mixin;
 
 import io.github.brainage04.playsuggest.legacy.PlayCompletion;
 import io.github.brainage04.playsuggest.legacy.PlaySuggestLegacy;
-import java.util.Collections;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiTextField;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 1.8.9 has no client command tree. TAB sends C14PacketTabComplete, the server answers
@@ -38,16 +35,5 @@ public abstract class MixinGuiChat {
                 PlaySuggestLegacy.currentServerAddress());
         PlaySuggestLegacy.lastAdded(result.added());
         return result.entries();
-    }
-
-    /**
-     * The completion list is printed inside the response handler, so the record of added codes
-     * is only valid until it returns. Vanilla ignores a response nobody is waiting for and
-     * answers a single candidate without printing a list; the record must not outlive the call
-     * and annotate an unrelated chat line.
-     */
-    @Inject(method = "onAutocompleteResponse", at = @At("RETURN"))
-    private void playsuggest$finish(String[] server, CallbackInfo callback) {
-        PlaySuggestLegacy.lastAdded(Collections.emptyList());
     }
 }
