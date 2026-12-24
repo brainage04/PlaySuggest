@@ -3,9 +3,9 @@
 
 A native 32x32 grid of two 26.3 item textures, both doubled, enlarged with NEAREST.
 
-    python3 render.py <minecraft 26.3 client jar> <output folder>
+    python3 render.py <minecraft 26.3 client jar>
 
-Writes icon.png (512x512) and icon-128.png (128x128). The textures are read from the jar,
+Writes docs/icon/icon.png (512x512) and docs/icon/icon-128.png (128x128). The textures are read from the jar,
 because Minecraft's files are not kept in this repo.
 """
 
@@ -54,8 +54,8 @@ def outline(icon, img, left, top):
                         icon.set(column, row, OUTLINE)
 
 
-if len(sys.argv) != 3:
-    sys.exit("usage: render.py <minecraft 26.3 client jar> <output folder>")
+if len(sys.argv) != 2:
+    sys.exit("usage: render.py <minecraft 26.3 client jar>")
 with zipfile.ZipFile(sys.argv[1]) as client_jar:
     book = texture(client_jar, "written_book")
     tag = texture(client_jar, "name_tag")
@@ -64,6 +64,6 @@ over(icon, book)
 position = centred(tag, book)
 outline(icon, tag, *position)
 over(icon, tag, position)
-output = Path(sys.argv[2])
+output = Path(__file__).resolve().parent.parent
 write_png(output / "icon.png", expand(icon, MASTER))
 write_png(output / "icon-128.png", expand(icon, IN_JAR))
