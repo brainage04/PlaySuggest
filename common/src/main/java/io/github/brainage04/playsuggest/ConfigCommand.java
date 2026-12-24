@@ -24,10 +24,12 @@ public final class ConfigCommand {
 
     public static <S> LiteralArgumentBuilder<S> create() {
         final Command<S> showAll =
-                context -> {
-                    showServers();
-                    return showQueues();
-                };
+                context ->
+                        reply(
+                                Component.empty()
+                                        .append(serversLine())
+                                        .append("\n")
+                                        .append(queuesLine()));
         final Command<S> reload =
                 context -> change(UnaryOperator.identity()) ? showAll.run(context) : 0;
         return ConfigCommand.<S>literal(PlaySuggest.MOD_ID)
@@ -58,7 +60,7 @@ public final class ConfigCommand {
                     final String code = text(context, CODE);
                     final String name = text(context, NAME);
                     if (!PlayCatalogue.isValidEntry(code, name)) {
-                        reply("A code uses only a-z, 0-9 and _.", ChatFormatting.RED);
+                        replyError("A code uses only a-z, 0-9 and _.");
                         return 0;
                     }
                     return change(settings -> settings.withQueue(code, name)) ? showQueues() : 0;
@@ -95,31 +97,37 @@ public final class ConfigCommand {
         } catch (IOException failure) {
             PlaySuggest.LOGGER.warn(
                     "Could not change the settings: {}", PlaySuggestSettings.oneLine(failure));
-            reply(
+            replyError(
                     "config/playsuggest.json could not be read or saved, so nothing changed."
-                            + " The log says why.",
-                    ChatFormatting.RED);
+                            + " The log says why.");
             return false;
         }
     }
 
     private static int showServers() {
-        final List<String> servers = PlaySuggest.settings().servers();
-        return show("servers", String.join(", ", servers));
+        return reply(serversLine());
     }
 
     private static int showQueues() {
+        return reply(queuesLine());
+    }
+
+    private static Component serversLine() {
+        return line("servers", String.join(", ", PlaySuggest.settings().servers()));
+    }
+
+    private static Component queuesLine() {
         final Map<String, String> queues = PlaySuggest.settings().queues();
-        return show(
+        return line(
                 "queues",
                 queues.entrySet().stream()
-                        .map(queue -> queue.getKey() + " (" + queue.getValue() + ")")
+                        .map(queue -> queue.getValue() + " (" + queue.getKey() + ")")
                         .collect(Collectors.joining(", ")));
     }
 
-    private static int show(final String key, final String value) {
-        reply(key + ": " + (value.isEmpty() ? "none" : value), ChatFormatting.WHITE);
-        return Command.SINGLE_SUCCESS;
+    private static Component line(final String key, final String value) {
+        return Component.translatable("config." + PlaySuggest.MOD_ID + "." + key)
+                .append(": " + (value.isEmpty() ? "none" : value));
     }
 
     private static <S> LiteralArgumentBuilder<S> shown(final String name, final Command<S> show) {
@@ -146,14 +154,21 @@ public final class ConfigCommand {
         return StringArgumentType.getString(context, argument);
     }
 
-    private static void reply(final String text, final ChatFormatting colour) {
+    private static void replyError(final String text) {
+        reply(Component.literal(text).withStyle(ChatFormatting.RED));
+    }
+
+    private static int reply(final Component text) {
         Minecraft.getInstance()
                 .gui
                 .hud
                 .getChat()
                 .addClientSystemMessage(
-                        Component.literal("[" + PlaySuggest.MOD_NAME + "] ")
-                                .withStyle(ChatFormatting.GRAY)
-                                .append(Component.literal(text).withStyle(colour)));
+                        Component.empty()
+                                .append(
+                                        Component.literal("[" + PlaySuggest.MOD_NAME + "] ")
+                                                .withStyle(ChatFormatting.GRAY))
+                                .append(text));
+        return Command.SINGLE_SUCCESS;
     }
 }

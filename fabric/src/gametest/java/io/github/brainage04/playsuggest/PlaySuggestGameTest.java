@@ -138,14 +138,20 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
 
     private static void checkConfigCommand(final ClientGameTestContext context, final Path config) {
         try {
-            config(context, "queues set winter_party Winter Party", "winter_party (Winter Party)");
+            config(context, "queues set winter_party Winter Party", "Winter Party (winter_party)");
             openCommand(context, "/play winter");
             awaitSuggestions(context, "winter_party");
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
             config(context, "queues set Winter Party", "A code uses only a-z, 0-9 and _.");
-            config(context, "queues remove winter_party", "queues: custom_local");
-            config(context, "servers add *.example.net", "servers: localhost, *.example.net");
-            config(context, "servers remove *.example.net", "servers: localhost");
+            config(
+                    context,
+                    "queues remove winter_party",
+                    "[PlaySuggest] Custom Queues: Custom Local Queue (custom_local)");
+            config(
+                    context,
+                    "servers add *.example.net",
+                    "[PlaySuggest] Servers: localhost, *.example.net");
+            config(context, "servers remove *.example.net", "[PlaySuggest] Servers: localhost");
             final String saved = Files.readString(config);
             check(
                     !saved.contains("winter_party"),
@@ -156,7 +162,10 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
             Files.writeString(config, broken);
             config(context, "reload", "could not be read or saved, so nothing changed");
             config(context, "servers add example.net", "could not be read or saved");
-            config(context, "status", "queues: custom_local (Custom Local Queue)");
+            config(
+                    context,
+                    "status",
+                    "[PlaySuggest] Servers: localhost\nCustom Queues: Custom Local Queue (custom_local)");
             check(Files.readString(config).equals(broken), "a broken file was overwritten");
         } catch (IOException exception) {
             throw new AssertionError(exception);
