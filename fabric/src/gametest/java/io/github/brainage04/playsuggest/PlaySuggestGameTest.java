@@ -146,6 +146,16 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
             config(context, "queues remove winter_party", "queues: custom_local");
             config(context, "servers add *.example.net", "servers: localhost, *.example.net");
             config(context, "servers remove *.example.net", "servers: localhost");
+            config(context, "servers add example.net", "servers: localhost, example.net");
+            config(context, "servers remove localhost", "servers: example.net");
+            openCommand(context, "/play bri");
+            final List<Suggestion> unlisted = awaitSuggestions(context, "bridge_server");
+            check(
+                    unlisted.size() == 1,
+                    "a server that is not in the list keeps only its own suggestions: " + unlisted);
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            config(context, "servers add localhost", "localhost");
+            config(context, "servers remove example.net", "servers: localhost");
             final String saved = Files.readString(config);
             check(
                     !saved.contains("winter_party"),
