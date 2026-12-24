@@ -47,7 +47,7 @@ public final class PlaySuggestShowcase {
 
     private static final int VIEW_CHUNKS = 12;
     private static final int LETTER_TICKS = 2;
-    private static final int SETTLED_TICKS = 15;
+    private static final int SETTLED_TICKS = 40;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
 
     /** The list's place in the chat screen (CommandSuggestions.java in 26.3). */
