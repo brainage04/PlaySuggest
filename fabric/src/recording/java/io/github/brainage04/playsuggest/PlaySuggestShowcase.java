@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec2;
 @SuppressWarnings("UnstableApiUsage") // Fabric's GameTest API is marked unstable
 public final class PlaySuggestShowcase {
     private static final String ELSEWHERE = "{\"servers\": []}";
-    private static final String ALLOWED = "{\"servers\": [\"localhost\"]}";
+    static final String ALLOWED = "{\"servers\": [\"localhost\"]}";
 
     private static final String SERVER_CODE = "bedwars_christmas";
 
@@ -61,7 +61,7 @@ public final class PlaySuggestShowcase {
 
     private final ClientGameTestContext context;
 
-    private PlaySuggestShowcase(final ClientGameTestContext context) {
+    PlaySuggestShowcase(final ClientGameTestContext context) {
         this.context = context;
     }
 
@@ -220,13 +220,13 @@ public final class PlaySuggestShowcase {
         ClientGameTestStages.hold(this.context, ticks);
     }
 
-    private void press(final int key) {
+    void press(final int key) {
         this.context.getInput().holdKeyFor(key, ClientGameTestPlayerActions.VISIBLE_PRESS_TICKS);
         this.context.waitTicks(ClientGameTestPlayerActions.RELEASED_GAP_TICKS);
     }
 
     /** Opens the chat with the command key, which puts the slash there, and types the rest. */
-    private void type(final String command) {
+    void type(final String command) {
         this.rest(6);
         this.context.getInput().pressKey(options -> options.keyCommand);
         this.context.waitForScreen(ChatScreen.class);
@@ -245,7 +245,7 @@ public final class PlaySuggestShowcase {
         this.rest(20);
     }
 
-    private void closeChat() {
+    void closeChat() {
         this.press(InputConstants.KEY_ESCAPE);
         // With the list open, the first press closes only the list.
         if (this.context.computeOnClient(client -> client.gui.screen() != null)) {
@@ -254,13 +254,13 @@ public final class PlaySuggestShowcase {
         this.context.waitForScreen(null);
     }
 
-    private void pointAtMatch(final String typed, final int row) {
+    void pointAtMatch(final String typed, final int row) {
         final List<PlayCode> matches = PlayCatalogue.bundled().matching(typed, typed.length());
         this.pointAt(matches.get(row).code(), row, Math.min(matches.size(), MOST_ROWS));
     }
 
     /** Rests the cursor behind a code in the open list, where its tooltip covers no code. */
-    private void pointAt(final String code, final int row, final int rows) {
+    void pointAt(final String code, final int row, final int rows) {
         final Vec2 target =
                 this.context.computeOnClient(
                         client ->
@@ -273,7 +273,7 @@ public final class PlaySuggestShowcase {
         this.rest(16);
     }
 
-    private void configure(final String text) {
+    void configure(final String text) {
         this.context.runOnClient(
                 client -> {
                     try {
@@ -293,7 +293,7 @@ public final class PlaySuggestShowcase {
         return builder.buildFuture();
     }
 
-    private static void buildLobby(final MinecraftServer server) {
+    static void registerPlay(final MinecraftServer server) {
         server.getCommands()
                 .getDispatcher()
                 .register(
@@ -315,6 +315,10 @@ public final class PlaySuggestShowcase {
                                                                                                     .GREEN));
                                                             return 1;
                                                         })));
+    }
+
+    private static void buildLobby(final MinecraftServer server) {
+        registerPlay(server);
         // A fill command fails where a chunk is not loaded yet.
         for (int x = -1; x <= 0; x++) {
             for (int z = -1; z <= 1; z++) {
