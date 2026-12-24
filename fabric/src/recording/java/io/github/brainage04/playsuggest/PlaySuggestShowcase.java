@@ -128,8 +128,11 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play bedwars_e");
                     this.pointAtMatch("/play bedwars_e", 0);
+                    this.readTooltip();
                     this.pointAtMatch("/play bedwars_e", 1);
+                    this.readTooltip();
                     this.pointAtMatch("/play bedwars_e", 2);
+                    this.readTooltip();
                     ClientGameTestPlayerActions.clickMouse(
                             this.context, InputConstants.MOUSE_BUTTON_LEFT);
                     this.send("bedwars_eight_");
@@ -142,6 +145,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play blocking");
                     this.pointAtMatch("/play blocking", 0);
+                    this.readTooltip();
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("arcade_day_one");
@@ -155,6 +159,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play bedwars_c");
                     this.pointAt(SERVER_CODE, 2, 3);
+                    this.readTooltip();
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send(SERVER_CODE);
@@ -180,6 +185,7 @@ public final class PlaySuggestShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Winter Party (winter_party)");
                     this.type("/play winter");
                     this.pointAt("winter_party", 0, 1);
+                    this.readTooltip();
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("winter_party");
@@ -230,10 +236,14 @@ public final class PlaySuggestShowcase {
         this.rest(6);
         this.context.getInput().pressKey(options -> options.keyCommand);
         this.context.waitForScreen(ChatScreen.class);
-        for (final char letter : command.substring(1).toCharArray()) {
-            this.context.getInput().typeChar(letter);
-            this.context.waitTicks(LETTER_TICKS);
-        }
+        // One letter changes too few pixels for the check on frozen pictures.
+        ClientGameTestStages.hold(
+                () -> {
+                    for (final char letter : command.substring(1).toCharArray()) {
+                        this.context.getInput().typeChar(letter);
+                        this.context.waitTicks(LETTER_TICKS);
+                    }
+                });
     }
 
     private void send(final String code) {
@@ -242,7 +252,7 @@ public final class PlaySuggestShowcase {
         if (!queued.startsWith(code)) {
             throw new AssertionError("Expected the queue " + code + ", got " + queued);
         }
-        this.rest(20);
+        this.rest(4);
     }
 
     private void closeChat() {
@@ -270,6 +280,9 @@ public final class PlaySuggestShowcase {
                                                 - LIST_BOTTOM
                                                 - (rows - row - 0.5F) * LIST_ROW));
         ClientGameTestMouse.glideTo(this.context, target);
+    }
+
+    private void readTooltip() {
         this.rest(16);
     }
 
