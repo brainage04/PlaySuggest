@@ -28,7 +28,7 @@ public abstract class MixinGuiNewChat {
         StringBuilder names = new StringBuilder();
         for (PlayCode code : added) {
             if (names.length() > 0) names.append(", ");
-            names.append(code.code()).append(" (").append(code.name()).append(')');
+            names.append(code.name()).append(" (").append(code.code()).append(')');
         }
         message.appendSibling(new ChatComponentText(", " + names));
     }

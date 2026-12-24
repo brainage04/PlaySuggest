@@ -103,7 +103,7 @@ public final class ClientChecks {
 
         String printed = lastChatLine(minecraft);
         check(
-                printed.contains("duels_bridge_duel (The Bridge Duel)"),
+                printed.contains("The Bridge Duel (duels_bridge_duel)"),
                 "list line lacks the added name: " + printed);
         pass("completion list line names the added queue");
 
