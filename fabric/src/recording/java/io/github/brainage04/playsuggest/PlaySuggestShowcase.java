@@ -57,6 +57,7 @@ public final class PlaySuggestShowcase {
     private static final int MOST_ROWS = 10;
 
     private static volatile boolean serverSuggests;
+    private static volatile String queued = "";
 
     private final ClientGameTestContext context;
 
@@ -116,7 +117,6 @@ public final class PlaySuggestShowcase {
                 "Vanilla behavior (no codes are suggested)",
                 () -> {
                     this.type("/play bed");
-                    this.rest(30);
                 });
         this.closeChat();
 
@@ -167,7 +167,6 @@ public final class PlaySuggestShowcase {
                 "winter_party is not in the list",
                 () -> {
                     this.type("/play winter");
-                    this.rest(24);
                 });
         this.closeChat();
 
@@ -178,7 +177,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/playsuggest config queues set winter_party Winter Party");
                     this.press(InputConstants.KEY_RETURN);
-                    ClientGameTestCommands.awaitChat(this.context, "winter_party (Winter Party)");
+                    ClientGameTestCommands.awaitChat(this.context, "Winter Party (winter_party)");
                     this.type("/play winter");
                     this.pointAt("winter_party", 0, 1);
                     this.press(InputConstants.KEY_TAB);
@@ -192,10 +191,9 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/playsuggest config queues set bedwars_castle Castle Night");
                     this.press(InputConstants.KEY_RETURN);
-                    ClientGameTestCommands.awaitChat(this.context, "bedwars_castle (Castle Night)");
+                    ClientGameTestCommands.awaitChat(this.context, "Castle Night (bedwars_castle)");
                     this.type("/play bedwars_cas");
                     this.pointAt("bedwars_castle", 0, 1);
-                    this.rest(16);
                 });
         this.closeChat();
         this.stage(
@@ -206,7 +204,6 @@ public final class PlaySuggestShowcase {
                     this.type("/playsuggest config servers add play.example.net");
                     this.press(InputConstants.KEY_RETURN);
                     ClientGameTestCommands.awaitChat(this.context, "localhost, play.example.net");
-                    this.rest(24);
                 });
     }
 
@@ -241,7 +238,10 @@ public final class PlaySuggestShowcase {
 
     private void send(final String code) {
         this.press(InputConstants.KEY_RETURN);
-        ClientGameTestCommands.awaitChat(this.context, "Sending you to " + code);
+        ClientGameTestCommands.awaitChat(this.context, "Sending you to ");
+        if (!queued.startsWith(code)) {
+            throw new AssertionError("Expected the queue " + code + ", got " + queued);
+        }
         this.rest(20);
     }
 
@@ -288,7 +288,7 @@ public final class PlaySuggestShowcase {
     private static CompletableFuture<Suggestions> suggest(
             final CommandContext<CommandSourceStack> command, final SuggestionsBuilder builder) {
         if (serverSuggests && SERVER_CODE.startsWith(builder.getRemaining())) {
-            builder.suggest(SERVER_CODE, Component.literal("Christmas Bed Wars"));
+            builder.suggest(SERVER_CODE, Component.literal("From the server: Christmas Bed Wars"));
         }
         return builder.buildFuture();
     }
@@ -303,15 +303,13 @@ public final class PlaySuggestShowcase {
                                                 .suggests(PlaySuggestShowcase::suggest)
                                                 .executes(
                                                         command -> {
-                                                            final String code =
+                                                            queued =
                                                                     StringArgumentType.getString(
                                                                             command, "code");
                                                             command.getSource()
                                                                     .sendSystemMessage(
                                                                             Component.literal(
-                                                                                            "Sending you to "
-                                                                                                    + code
-                                                                                                    + "...")
+                                                                                            "Sending you to mini7A!")
                                                                                     .withStyle(
                                                                                             ChatFormatting
                                                                                                     .GREEN));
