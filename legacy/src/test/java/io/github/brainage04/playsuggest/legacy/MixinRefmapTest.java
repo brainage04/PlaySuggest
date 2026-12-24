@@ -37,9 +37,15 @@ class MixinRefmapTest {
                 json);
         assertTrue(
                 json.contains(
-                        "\"printChatMessageWithOptionalDeletion\": "
+                        "printChatMessageWithOptionalDeletion"
+                                + "(Lnet/minecraft/util/IChatComponent;I)V\": "
                                 + "\"Lnet/minecraft/client/gui/GuiNewChat;"
                                 + "func_146234_a(Lnet/minecraft/util/IChatComponent;I)V\""),
+                json);
+        assertTrue(
+                json.contains(
+                        "\"autocompletePlayerNames\": \"Lnet/minecraft/client/gui/GuiChat;"
+                                + "func_146404_p_()V\""),
                 json);
         assertTrue(
                 json.contains(

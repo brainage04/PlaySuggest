@@ -101,11 +101,10 @@ public final class ClientChecks {
         check(found.contains("duels_bridge_duel"), "bundled queue was not added");
         pass("server response merged with duels_bridge_duel");
 
-        String printed = lastChatLine(minecraft);
-        check(
-                printed.contains("duels_bridge_duel (The Bridge Duel)"),
-                "list line lacks the added name: " + printed);
-        pass("completion list line names the added queue");
+        checkNamedList(lastChatLine(minecraft));
+        chat.autocompletePlayerNames();
+        checkNamedList(lastChatLine(minecraft));
+        pass("completion list line names the added queue, also when Tab is pressed again");
 
         set(minecraft, "currentServerData", saved);
         input.setText("/play bri");
@@ -135,6 +134,14 @@ public final class ClientChecks {
 
         set(minecraft, "currentServerData", saved);
         minecraft.displayGuiScreen(null);
+    }
+
+    private static void checkNamedList(String printed) {
+        check(
+                printed.contains("bridge_server, ")
+                        && printed.contains("The Bridge Duel (duels_bridge_duel)")
+                        && printed.split("duels_bridge_duel", -1).length == 2,
+                "list line does not name the added queue once: " + printed);
     }
 
     private static GuiTextField input(GuiChat chat) throws Exception {

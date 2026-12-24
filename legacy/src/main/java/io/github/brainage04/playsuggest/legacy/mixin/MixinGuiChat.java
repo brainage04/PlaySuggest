@@ -1,15 +1,17 @@
 package io.github.brainage04.playsuggest.legacy.mixin;
 
+import io.github.brainage04.playsuggest.PlayCode;
 import io.github.brainage04.playsuggest.legacy.PlayCompletion;
 import io.github.brainage04.playsuggest.legacy.PlaySuggestLegacy;
-import java.util.Collections;
+import java.util.List;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 1.8.9 has no client command tree. TAB sends C14PacketTabComplete, the server answers
@@ -24,6 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GuiChat.class)
 public abstract class MixinGuiChat {
+    private static final String SEPARATOR = ", ";
+
     @ModifyVariable(
             method = "onAutocompleteResponse",
             at = @At("HEAD"),
@@ -40,14 +44,30 @@ public abstract class MixinGuiChat {
         return result.entries();
     }
 
-    /**
-     * The completion list is printed inside the response handler, so the record of added codes
-     * is only valid until it returns. Vanilla ignores a response nobody is waiting for and
-     * answers a single candidate without printing a list; the record must not outlive the call
-     * and annotate an unrelated chat line.
-     */
-    @Inject(method = "onAutocompleteResponse", at = @At("RETURN"))
-    private void playsuggest$finish(String[] server, CallbackInfo callback) {
-        PlaySuggestLegacy.lastAdded(Collections.emptyList());
+    /** 1.8.9 completion lists have no tooltips, so the list that vanilla prints names the codes. */
+    @ModifyArg(
+            method = "autocompletePlayerNames",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GuiNewChat;"
+                            + "printChatMessageWithOptionalDeletion"
+                            + "(Lnet/minecraft/util/IChatComponent;I)V"),
+            index = 0)
+    private IChatComponent playsuggest$nameCodes(IChatComponent list) {
+        List<PlayCode> added = PlaySuggestLegacy.lastAdded();
+        if (added.isEmpty()) return list;
+        StringBuilder named = new StringBuilder();
+        for (String entry : list.getUnformattedText().split(SEPARATOR)) {
+            if (named.length() > 0) named.append(SEPARATOR);
+            named.append(playsuggest$nameAndCode(entry, added));
+        }
+        return new ChatComponentText(named.toString());
+    }
+
+    private static String playsuggest$nameAndCode(String entry, List<PlayCode> added) {
+        for (PlayCode code : added) {
+            if (code.code().equals(entry)) return code.name() + " (" + entry + ")";
+        }
+        return entry;
     }
 }

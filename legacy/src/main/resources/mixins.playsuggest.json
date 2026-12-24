@@ -6,8 +6,7 @@
   "refmap": "mixins.playsuggest.refmap.json",
   "client": [
     "GuiChatAccessor",
-    "MixinGuiChat",
-    "MixinGuiNewChat"
+    "MixinGuiChat"
   ],
   "injectors": {
     "defaultRequire": 1
