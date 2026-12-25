@@ -46,7 +46,7 @@ ALSOFT_DRIVERS=null xvfb-run -a ./gradlew build runClientChecks
 
 ## Bundled codes and the games snapshot
 
-`common/src/main/resources/playsuggest-codes.properties` (code and name) is shared by all editions. The 1.8.9 build copies it. `.github/hypixel/` holds what the daily check compares against and the mod never reads: `playsuggest-links.properties` (code to the API game, or `GAME/MODE`, it belongs to) and `playsuggest-games.json` (the `/v2/resources/games` response the names were written against, from 27 Oct 2026). When you add a code, add its link line. The check's offline step fails for a missing or dangling link. When the `hypixel-games` issue reports a change, fix the affected names, then replace the JSON with the new response.
+`common/src/main/resources/playsuggest-codes.properties` (code and name) is shared by all editions. The 1.8.9 build copies it. `.github/hypixel/` holds what the daily check compares against and the mod never reads: `playsuggest-links.properties` (code to the API game, or `GAME/MODE`, it belongs to) and `playsuggest-games.json` (the `/v2/resources/games` response the names were written against, from 24 Dec 2026). When you add a code, add its link line. The check's offline step fails for a missing or dangling link. When the `hypixel-games` issue reports a change, fix the affected names, then replace the JSON with the new response.
 
 ## CI
 
