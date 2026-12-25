@@ -3,6 +3,7 @@ package io.github.brainage04.playsuggest;
 import com.google.gson.Gson;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestScenes;
 import io.github.brainage04.minecraftmodconventions.GalleryKit;
+import io.github.brainage04.minecraftmodconventions.GalleryView;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -62,6 +63,9 @@ final class HypixelLobby {
 
     private record Contents(List<Npc> npcs, List<Hologram> holograms) {}
 
+    /** Hypixel puts everyone here who enters the lobby. */
+    static final GalleryView SPAWN = new GalleryView(-39.48D, 72.0D, -0.29D, -90.0F, 0.0F);
+
     private HypixelLobby() {}
 
     static Path folder() {
@@ -105,6 +109,10 @@ final class HypixelLobby {
                             .formatted(hologram.text()));
         }
         showSidebar(server.getScoreboard());
+        viewer.setGameMode(GameType.ADVENTURE);
+    }
+
+    static void showNews(final ServerPlayer viewer) {
         final ServerBossEvent news =
                 new ServerBossEvent(
                         UUID.randomUUID(),
@@ -112,7 +120,6 @@ final class HypixelLobby {
                         BossEvent.BossBarColor.PINK,
                         BossEvent.BossBarOverlay.PROGRESS);
         news.addPlayer(viewer);
-        viewer.setGameMode(GameType.ADVENTURE);
     }
 
     private static void summon(

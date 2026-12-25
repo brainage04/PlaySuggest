@@ -9,10 +9,12 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestMouse;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestPlayerActions;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestScenes;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestTyping;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
+import io.github.brainage04.minecraftmodconventions.RecordingPerformance;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -30,10 +32,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec2;
+import org.apache.commons.io.FileUtils;
 
 /**
  * The film of PlaySuggest: a player queues for games from the chat, first without the mod's
@@ -47,9 +50,12 @@ public final class PlaySuggestShowcase {
 
     private static final String SERVER_CODE = "bedwars_christmas";
 
-    private static final int VIEW_CHUNKS = 12;
+    private static final int VIEW_CHUNKS = 16;
     private static final int SETTLED_TICKS = 15;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
+
+    /** The skins of the lobby's NPCs are downloaded when they come into view. */
+    private static final int SKIN_TICKS = 600;
 
     /**
      * The list ends 12 + 3 pixels above the screen's lower edge (26.3 CommandSuggestions.java:167,
@@ -76,12 +82,7 @@ public final class PlaySuggestShowcase {
             final byte[] before = Files.readAllBytes(config);
             try {
                 Files.writeString(config, ELSEWHERE);
-                ClientGameTestServers.withDedicatedServer(
-                        context,
-                        properties,
-                        "PlaySuggest showcase",
-                        server -> prepare(context, server),
-                        server -> new PlaySuggestShowcase(context).film());
+                filmInLobby(context, properties);
             } finally {
                 Files.write(config, before);
             }
@@ -90,15 +91,48 @@ public final class PlaySuggestShowcase {
         }
     }
 
-    private static void prepare(
-            final ClientGameTestContext context, final TestDedicatedServerContext server) {
-        ClientGameTestStages.allowSettingForTake(
-                context, "autoSuggestions", "The mod adds to the list the game opens as you type");
-        context.runOnClient(client -> client.options.autoSuggestions().set(true));
-        server.runOnServer(PlaySuggestShowcase::buildLobby);
+    private static void filmInLobby(
+            final ClientGameTestContext context, final Properties properties) {
+        ClientGameTestRecorder.startRecording(context);
+        try (TestDedicatedServerContext server =
+                context.worldBuilder()
+                        .adjustSettings(creator -> copyLobby())
+                        .createServer(properties)) {
+            server.runOnServer(RecordingPerformance::trackServer);
+            server.runOnServer(PlaySuggestShowcase::prepare);
+            ClientGameTestStages.allowSettingForTake(
+                    context,
+                    "autoSuggestions",
+                    "The mod adds to the list the game opens as you type");
+            context.runOnClient(client -> client.options.autoSuggestions().set(true));
+            try {
+                ClientGameTestServers.connectToDedicatedServer(
+                        context, server, "PlaySuggest showcase");
+                new PlaySuggestShowcase(context).film(server);
+            } finally {
+                ClientGameTestServers.disconnectFromDedicatedServer(context);
+            }
+        } finally {
+            RecordingPerformance.untrackServer();
+            ClientGameTestRecorder.stopRecording(context);
+        }
     }
 
-    private void film() {
+    /** The test framework has just deleted the old world, and starts the server after this. */
+    private static void copyLobby() {
+        final Path world = Path.of("world", "dimensions", "minecraft", "overworld");
+        try {
+            for (final String kind : List.of("region", "entities", "poi")) {
+                FileUtils.copyDirectory(
+                        HypixelLobby.folder().resolve(kind).toFile(),
+                        world.resolve(kind).toFile());
+            }
+        } catch (final IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
+    private void film(final TestDedicatedServerContext server) {
         // The server sends chunks only as far as the client last asked for.
         ClientGameTestStages.allowSettingForTake(
                 this.context, "renderDistance", "Load the whole scene before the film starts");
@@ -107,7 +141,16 @@ public final class PlaySuggestShowcase {
                     client.options.renderDistance().set(VIEW_CHUNKS);
                     client.options.broadcastOptions();
                 });
+        server.runOnServer(
+                minecraftServer -> {
+                    final ServerPlayer viewer = minecraftServer.getPlayerList().getPlayers().getFirst();
+                    HypixelLobby.SPAWN.place(viewer);
+                    HypixelLobby.furnish(viewer);
+                    HypixelLobby.kit(viewer).equip(viewer);
+                });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
+        this.context.waitTicks(SKIN_TICKS);
+        ClientGameTestCommands.clearChat(this.context);
 
         // The first completion of a session took 114 ms on the server, so it happens off camera.
         this.type("/play b");
@@ -340,16 +383,14 @@ public final class PlaySuggestShowcase {
                                                         })));
     }
 
-    private static void buildLobby(final MinecraftServer server) {
+    private static void prepare(final MinecraftServer server) {
         registerPlay(server);
-        // A fill command fails where a chunk is not loaded yet.
-        for (int x = -1; x <= 0; x++) {
-            for (int z = -1; z <= 1; z++) {
-                server.overworld().getChunk(x, z);
-            }
-        }
         server.setRespawnData(
-                LevelData.RespawnData.of(Level.OVERWORLD, new BlockPos(0, -60, 0), 0.0F, 0.0F));
+                LevelData.RespawnData.of(
+                        Level.OVERWORLD,
+                        BlockPos.containing(HypixelLobby.SPAWN.position()),
+                        HypixelLobby.SPAWN.yaw(),
+                        HypixelLobby.SPAWN.pitch()));
         for (final String command :
                 List.of(
                         "gamerule respawn_radius 0",
@@ -359,24 +400,8 @@ public final class PlaySuggestShowcase {
                         "gamerule advance_weather false",
                         "gamerule spawn_mobs false",
                         // film-setting: set once, before the player joins
-                        "time set noon",
-                        "fill -12 -61 -6 12 -61 26 minecraft:deepslate_tiles",
-                        "fill -2 -61 -6 2 -61 26 minecraft:polished_andesite",
-                        "fill -9 -60 24 9 -54 24 minecraft:quartz_bricks",
-                        "fill -2 -60 24 2 -56 24 minecraft:air",
-                        "fill -9 -53 24 9 -53 24 minecraft:quartz_slab",
-                        "fill -8 -59 23 -4 -56 23 minecraft:light_blue_stained_glass",
-                        "fill 4 -59 23 8 -56 23 minecraft:lime_stained_glass",
-                        "place feature minecraft:oak -8 -60 12",
-                        "place feature minecraft:oak 8 -60 12",
-                        "fill -3 -60 8 -3 -60 20 minecraft:oak_leaves[persistent=true]",
-                        "fill 3 -60 8 3 -60 20 minecraft:oak_leaves[persistent=true]")) {
-            server.getCommands()
-                    .performPrefixedCommand(
-                            server.createCommandSourceStack()
-                                    .withPermission(PermissionSet.ALL_PERMISSIONS)
-                                    .withSuppressedOutput(),
-                            command);
+                        "time set noon")) {
+            ClientGameTestScenes.runCommand(server, command);
         }
     }
 }

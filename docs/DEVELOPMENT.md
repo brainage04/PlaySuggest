@@ -17,7 +17,7 @@ The two builds are separate because Essential Loom (Forge 1.8.9) and Architectur
 - `:neoforge:build` compiles the NeoForge module and its mixin metadata
 - `:fabric:pitest` mutates `PlaySuggestSettings` (the server allowlist and the config file) against `PlaySuggestSettingsTest` and writes a report to `fabric/build/reports/pitest/`. It is not part of `check` and fails nothing
 
-A recorded client GameTest films `PlaySuggestShowcase` (in `fabric/src/recording`) and skips the checks. A plain run does the opposite. The film's local server stands in for Hypixel: it accepts every `/play` code and suggests none.
+A recorded client GameTest films `PlaySuggestShowcase` (in `fabric/src/recording`) and skips the checks. A plain run does the opposite. The film's local server stands in for Hypixel: it accepts every `/play` code and suggests none. It is a copy of Hypixel's Bed Wars lobby, as in the store pictures. The map belongs to Hypixel and is not in this repo, so `GALLERY_LOBBY` has to name a folder with its `region`, `entities` and `poi` files and `lobby.json`, which lists the NPCs and texts.
 
 ### NeoForge client checks
 

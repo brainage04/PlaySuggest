@@ -11,9 +11,6 @@ import net.minecraft.world.Difficulty;
 /** Takes the two store pictures of PlaySuggest, both in {@link HypixelLobby}. */
 @SuppressWarnings("UnstableApiUsage") // Fabric marks its client GameTest API experimental
 public final class PlaySuggestGallery implements FabricClientGameTest {
-    /** Hypixel puts everyone here who enters the lobby. */
-    private static final GalleryView SPAWN = new GalleryView(-39.48D, 72.0D, -0.29D, -90.0F, 0.0F);
-
     private static final GalleryView PLAZA = new GalleryView(-19.5D, 67.0D, 3.5D, -108.0F, -6.0F);
 
     /** Fewer chunks than the lobby has, whose empty chunks may not count. */
@@ -33,7 +30,7 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
                 Difficulty.PEACEFUL,
                 level -> {
                     PlaySuggestShowcase.registerPlay(level.getServer());
-                    return SPAWN;
+                    return HypixelLobby.SPAWN;
                 },
                 PlaySuggestGallery::takePictures);
     }
@@ -46,8 +43,9 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
         context.runOnClient(client -> client.options.autoSuggestions().set(true));
         gallery.settle();
         gallery.onServer(HypixelLobby::furnish);
+        gallery.onServer(HypixelLobby::showNews);
         if (gallery.wants("01-every-play-code")) {
-            stand(gallery, SPAWN);
+            stand(gallery, HypixelLobby.SPAWN);
             chat.type("/play bedwars_e");
             chat.pointAtMatch("/play bedwars_e", 1);
             gallery.capture("01-every-play-code");
