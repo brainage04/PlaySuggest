@@ -34,7 +34,7 @@ public final class PlayCatalogue {
             return load(reader);
         } catch (IOException exception) {
             throw new UncheckedIOException(
-                    "Cannot load PlaySuggest's bundled catalogue", exception);
+                    "Cannot load PlaySuggest's bundled catalog", exception);
         }
     }
 

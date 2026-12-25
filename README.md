@@ -20,7 +20,7 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 
 ## Commands
 
-- `Tab` - shows queue suggestions after `/play ` on an allowed server, and Tab or a click on a suggestion uses Minecraft's normal completion behaviour
+- `Tab` - shows queue suggestions after `/play ` on an allowed server, and Tab or a click on a suggestion uses Minecraft's normal completion behavior
 - `/playsuggest config [status]` - shows every setting, and `servers` and `queues` also take `status`
 - `/playsuggest config servers add | remove <host>` - changes the servers with suggestions
 - `/playsuggest config queues set <code> <name>` - adds a queue or renames a bundled one
