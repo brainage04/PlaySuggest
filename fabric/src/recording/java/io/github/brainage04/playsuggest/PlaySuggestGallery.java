@@ -1,31 +1,39 @@
 package io.github.brainage04.playsuggest;
 
-import io.github.brainage04.minecraftmodconventions.GalleryKit;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.GalleryView;
 import io.github.brainage04.minecraftmodconventions.NaturalGallery;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.CameraType;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-/** Takes the two store pictures of PlaySuggest, each in another place. */
+/** Takes the two store pictures of PlaySuggest, both in {@link HypixelLobby}. */
 @SuppressWarnings("UnstableApiUsage") // Fabric marks its client GameTest API experimental
 public final class PlaySuggestGallery implements FabricClientGameTest {
-    // The places are picked for the clearing-frozen-peak-ring world in gallery-worlds.json.
-    private static final GalleryView PLAINS = new GalleryView(104.5D, 93.0D, 0.5D, -16.0F, 12.0F);
-    private static final GalleryView MEADOW =
-            new GalleryView(-1903.5D, 94.0D, 1704.5D, 96.4F, 12.0F);
+    /** Hypixel puts everyone here who enters the lobby. */
+    private static final GalleryView SPAWN = new GalleryView(-39.48D, 72.0D, -0.29D, -90.0F, 0.0F);
+
+    private static final GalleryView PLAZA = new GalleryView(-19.5D, 67.0D, 3.5D, -108.0F, -6.0F);
+
+    /** Fewer chunks than the lobby has, whose empty chunks may not count. */
+    private static final int LOBBY_RADIUS_CHUNKS = 7;
+
+    /** The skins of the lobby's NPCs are downloaded when they come into view. */
+    private static final int SKIN_TICKS = 200;
 
     @Override
     public void runTest(final ClientGameTestContext context) {
+        // NaturalGallery copies these chunks into its world.
+        System.setProperty("gallery.region", HypixelLobby.folder().resolve("region").toString());
+        System.setProperty("gallery.radius", Integer.toString(LOBBY_RADIUS_CHUNKS));
         // film-setting: nothing may attack the viewer while the chat is open
         NaturalGallery.run(
                 context,
                 Difficulty.PEACEFUL,
                 level -> {
                     PlaySuggestShowcase.registerPlay(level.getServer());
-                    return PLAINS;
+                    return SPAWN;
                 },
                 PlaySuggestGallery::takePictures);
     }
@@ -36,15 +44,17 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
         chat.configure(PlaySuggestShowcase.ALLOWED);
         // The mod adds to the list that the game opens while a player types.
         context.runOnClient(client -> client.options.autoSuggestions().set(true));
+        gallery.settle();
+        gallery.onServer(HypixelLobby::furnish);
         if (gallery.wants("01-every-play-code")) {
-            gallery.arrive(PLAINS, kit(), _ -> {});
+            stand(gallery, SPAWN);
             chat.type("/play bedwars_e");
             chat.pointAtMatch("/play bedwars_e", 1);
             gallery.capture("01-every-play-code");
             chat.closeChat();
         }
         if (gallery.wants("02-search-by-name")) {
-            gallery.arrive(MEADOW, kit(), _ -> {});
+            stand(gallery, PLAZA);
             chat.type("/play doubles");
             chat.pointAtMatch("/play doubles", 4);
             gallery.capture("02-search-by-name");
@@ -52,22 +62,15 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
         }
     }
 
-    private static GalleryKit kit() {
-        return GalleryKit.wearing(
-                        Items.IRON_HELMET,
-                        Items.DIAMOND_CHESTPLATE,
-                        Items.IRON_LEGGINGS,
-                        Items.DIAMOND_BOOTS)
-                .hotbar(
-                        new ItemStack(Items.DIAMOND_SWORD),
-                        new ItemStack(Items.IRON_AXE),
-                        new ItemStack(Items.IRON_SHOVEL),
-                        new ItemStack(Items.DIAMOND_PICKAXE),
-                        new ItemStack(Items.BREAD, 23),
-                        new ItemStack(Items.GOLDEN_APPLE, 3),
-                        new ItemStack(Items.LAVA_BUCKET),
-                        new ItemStack(Items.COBBLESTONE, 52),
-                        new ItemStack(Items.WATER_BUCKET))
-                .vitals(18.0F, 17, 14, 0.4F, 0.0F);
+    private static void stand(final NaturalGallery gallery, final GalleryView view) {
+        gallery.onServer(
+                viewer -> {
+                    HypixelLobby.kit(viewer).equip(viewer);
+                    view.place(viewer);
+                });
+        gallery.look(view, CameraType.FIRST_PERSON);
+        gallery.settle();
+        gallery.context().waitTicks(SKIN_TICKS);
+        ClientGameTestCommands.clearChat(gallery.context());
     }
 }
