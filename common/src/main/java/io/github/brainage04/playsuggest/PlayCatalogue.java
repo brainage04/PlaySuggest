@@ -33,8 +33,7 @@ public final class PlayCatalogue {
                         StandardCharsets.UTF_8)) {
             return load(reader);
         } catch (IOException exception) {
-            throw new UncheckedIOException(
-                    "Cannot load PlaySuggest's bundled catalog", exception);
+            throw new UncheckedIOException("Cannot load PlaySuggest's bundled catalog", exception);
         }
     }
 
