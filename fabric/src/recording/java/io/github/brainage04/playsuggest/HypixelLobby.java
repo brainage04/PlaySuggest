@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.food.FoodConstants;
-import net.minecraft.world.item.ItemLike;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -149,7 +149,8 @@ final class HypixelLobby {
         final ItemStack profile = named(Items.PLAYER_HEAD, "§aMy Profile §7(Right Click)");
         profile.set(
                 DataComponents.PROFILE, ResolvableProfile.createResolved(viewer.getGameProfile()));
-        return GalleryKit.wearing(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)
+        return GalleryKit.wearing(
+                        ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)
                 .hotbar(
                         named(Items.COMPASS, "§aGame Menu §7(Right Click)"),
                         profile,
