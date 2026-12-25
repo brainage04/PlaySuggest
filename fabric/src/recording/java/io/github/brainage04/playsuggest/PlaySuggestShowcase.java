@@ -124,8 +124,7 @@ public final class PlaySuggestShowcase {
         try {
             for (final String kind : List.of("region", "entities", "poi")) {
                 FileUtils.copyDirectory(
-                        HypixelLobby.folder().resolve(kind).toFile(),
-                        world.resolve(kind).toFile());
+                        HypixelLobby.folder().resolve(kind).toFile(), world.resolve(kind).toFile());
             }
         } catch (final IOException failure) {
             throw new UncheckedIOException(failure);
@@ -143,7 +142,8 @@ public final class PlaySuggestShowcase {
                 });
         server.runOnServer(
                 minecraftServer -> {
-                    final ServerPlayer viewer = minecraftServer.getPlayerList().getPlayers().getFirst();
+                    final ServerPlayer viewer =
+                            minecraftServer.getPlayerList().getPlayers().getFirst();
                     HypixelLobby.SPAWN.place(viewer);
                     HypixelLobby.furnish(viewer);
                     HypixelLobby.kit(viewer).equip(viewer);
