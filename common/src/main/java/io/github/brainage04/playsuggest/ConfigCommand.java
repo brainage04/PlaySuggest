@@ -126,8 +126,14 @@ public final class ConfigCommand {
     }
 
     private static Component line(final String key, final String value) {
-        return Component.translatable("config." + PlaySuggest.MOD_ID + "." + key)
-                .append(": " + (value.isEmpty() ? "none" : value));
+        return Component.empty()
+                .append(
+                        Component.translatable("config." + PlaySuggest.MOD_ID + "." + key)
+                                .append(": ")
+                                .withStyle(ChatFormatting.GRAY))
+                .append(
+                        Component.literal(value.isEmpty() ? "none" : value)
+                                .withStyle(ChatFormatting.WHITE));
     }
 
     private static <S> LiteralArgumentBuilder<S> shown(final String name, final Command<S> show) {
