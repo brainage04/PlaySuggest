@@ -184,7 +184,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/playsuggest config queues set winter_party Winter Party");
                     this.press(InputConstants.KEY_RETURN);
-                    ClientGameTestCommands.awaitChat(this.context, "Winter Party (winter_party)");
+                    this.awaitAnswer("Winter Party (winter_party)");
                     this.type("/play winter");
                     this.pointAt("winter_party", 0, 1);
                     this.rest(10);
@@ -200,7 +200,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/playsuggest config queues set bedwars_castle Castle Night");
                     this.press(InputConstants.KEY_RETURN);
-                    ClientGameTestCommands.awaitChat(this.context, "Castle Night (bedwars_castle)");
+                    this.awaitAnswer("Castle Night (bedwars_castle)");
                     this.type("/play bedwars_cas");
                     this.pointAt("bedwars_castle", 0, 1);
                 });
@@ -212,7 +212,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/playsuggest config servers add play.example.net");
                     this.press(InputConstants.KEY_RETURN);
-                    ClientGameTestCommands.awaitChat(this.context, "localhost, play.example.net");
+                    this.awaitAnswer("localhost, play.example.net");
                 });
     }
 
@@ -232,6 +232,10 @@ public final class PlaySuggestShowcase {
     private void allowCompletion(final String code) {
         ClientGameTestStages.allowInstantText(
                 this.context, "/play " + code, "The player takes a suggestion from the list");
+    }
+
+    private void awaitAnswer(final String text) {
+        ClientGameTestStages.hold(() -> ClientGameTestCommands.awaitChat(this.context, text));
     }
 
     void press(final int key) {
