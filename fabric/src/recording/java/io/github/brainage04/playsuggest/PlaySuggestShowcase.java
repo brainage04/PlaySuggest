@@ -239,8 +239,13 @@ public final class PlaySuggestShowcase {
     }
 
     void press(final int key) {
-        this.context.getInput().holdKeyFor(key, ClientGameTestPlayerActions.VISIBLE_PRESS_TICKS);
-        this.context.waitTicks(ClientGameTestPlayerActions.RELEASED_GAP_TICKS);
+        ClientGameTestStages.hold(
+                () -> {
+                    this.context
+                            .getInput()
+                            .holdKeyFor(key, ClientGameTestPlayerActions.VISIBLE_PRESS_TICKS);
+                    this.context.waitTicks(ClientGameTestPlayerActions.RELEASED_GAP_TICKS);
+                });
     }
 
     /** Opens the chat with the command key, which puts the slash there, and types the rest. */
