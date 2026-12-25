@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -50,10 +51,12 @@ public final class PlaySuggestShowcase {
     private static final int SETTLED_TICKS = 15;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
 
-    /** The list's place in the chat screen (CommandSuggestions.java in 26.3). */
+    /**
+     * The list ends 12 + 3 pixels above the screen's lower edge (26.3 CommandSuggestions.java:167,
+     * 486-489) and holds 10 rows (ChatScreen.java:69). The screen keeps both in private fields.
+     */
     private static final int LIST_BOTTOM = 15;
 
-    private static final int LIST_ROW = 12;
     private static final int MOST_ROWS = 10;
 
     private static volatile boolean serverSuggests;
@@ -268,7 +271,8 @@ public final class PlaySuggestShowcase {
                                         client.font.width("/play ") + client.font.width(code),
                                         client.getWindow().getGuiScaledHeight()
                                                 - LIST_BOTTOM
-                                                - (rows - row - 0.5F) * LIST_ROW));
+                                                - (rows - row - 0.5F)
+                                                        * CommandSuggestions.LINE_HEIGHT));
         ClientGameTestMouse.glideTo(this.context, target);
         this.rest(16);
     }

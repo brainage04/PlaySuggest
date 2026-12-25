@@ -42,7 +42,7 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
         final ClientGameTestContext context = gallery.context();
         final PlaySuggestShowcase chat = new PlaySuggestShowcase(context);
         chat.configure(PlaySuggestShowcase.ALLOWED);
-        // The mod adds to the list that the game opens while a player types.
+        // film-setting: the mod adds to the list that the game opens while a player types
         context.runOnClient(client -> client.options.autoSuggestions().set(true));
         gallery.settle();
         gallery.onServer(HypixelLobby::furnish);
