@@ -133,6 +133,7 @@ public final class PlaySuggestShowcase {
                     this.pointAtMatch("/play bedwars_e", 0);
                     this.pointAtMatch("/play bedwars_e", 1);
                     this.pointAtMatch("/play bedwars_e", 2);
+                    this.allowCompletion("bedwars_eight_one_rush");
                     ClientGameTestPlayerActions.clickMouse(
                             this.context, InputConstants.MOUSE_BUTTON_LEFT);
                     this.send("bedwars_eight_");
@@ -145,6 +146,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play blocking");
                     this.pointAtMatch("/play blocking", 0);
+                    this.allowCompletion("arcade_day_one");
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("arcade_day_one");
@@ -158,6 +160,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play bedwars_c");
                     this.pointAt(SERVER_CODE, 2, 3);
+                    this.allowCompletion(SERVER_CODE);
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send(SERVER_CODE);
@@ -183,6 +186,7 @@ public final class PlaySuggestShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Winter Party (winter_party)");
                     this.type("/play winter");
                     this.pointAt("winter_party", 0, 1);
+                    this.allowCompletion("winter_party");
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
                     this.send("winter_party");
@@ -221,6 +225,11 @@ public final class PlaySuggestShowcase {
 
     private void rest(final int ticks) {
         ClientGameTestStages.hold(this.context, ticks);
+    }
+
+    private void allowCompletion(final String code) {
+        ClientGameTestStages.allowInstantText(
+                this.context, "/play " + code, "The player takes a suggestion from the list");
     }
 
     void press(final int key) {
