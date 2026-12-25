@@ -31,8 +31,8 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 /**
  * A copy of Hypixel's Bed Wars lobby of October 2026 on the local server. The texts and items are
- * those the real server sent. The map belongs to Hypixel and is not in this repo: the folder
- * that {@code GALLERY_LOBBY} names holds its {@code region} files and {@code lobby.json}.
+ * those the real server sent. The map belongs to Hypixel and is not in this repo: the folder that
+ * {@code GALLERY_LOBBY} names holds its {@code region} files and {@code lobby.json}.
  */
 final class HypixelLobby {
     private static final int NETWORK_LEVEL = 98;

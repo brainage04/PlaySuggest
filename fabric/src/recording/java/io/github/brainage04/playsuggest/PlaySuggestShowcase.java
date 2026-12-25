@@ -11,6 +11,7 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestPlayerActions;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestTyping;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -47,7 +48,6 @@ public final class PlaySuggestShowcase {
     private static final String SERVER_CODE = "bedwars_christmas";
 
     private static final int VIEW_CHUNKS = 12;
-    private static final int LETTER_TICKS = 2;
     private static final int SETTLED_TICKS = 15;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
 
@@ -233,10 +233,7 @@ public final class PlaySuggestShowcase {
         this.rest(6);
         this.context.getInput().pressKey(options -> options.keyCommand);
         this.context.waitForScreen(ChatScreen.class);
-        for (final char letter : command.substring(1).toCharArray()) {
-            this.context.getInput().typeChar(letter);
-            this.context.waitTicks(LETTER_TICKS);
-        }
+        ClientGameTestTyping.type(this.context, command.substring(1));
     }
 
     private void send(final String code) {

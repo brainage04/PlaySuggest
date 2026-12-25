@@ -171,6 +171,7 @@ public final class ClientChecks {
         final EditBox input = field(screen, "input", EditBox.class);
         final CommandSuggestions suggestions =
                 field(screen, "commandSuggestions", CommandSuggestions.class);
+        // film-setting: this check runs on NeoForge, where nothing is filmed
         input.setValue("/play bri");
         suggestions.updateCommandInfo();
         advance();

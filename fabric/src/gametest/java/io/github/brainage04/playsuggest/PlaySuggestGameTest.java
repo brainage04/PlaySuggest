@@ -6,6 +6,7 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestTyping;
 import io.github.brainage04.minecraftmodconventions.GameTestRecorderEnvironment;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -227,7 +228,7 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
 
     private static void openCommand(final ClientGameTestContext context, final String command) {
         context.setScreen(() -> new ChatScreen("", false));
-        context.getInput().typeChars(command);
+        ClientGameTestTyping.type(context, command);
     }
 
     private static List<Suggestion> awaitSuggestions(
