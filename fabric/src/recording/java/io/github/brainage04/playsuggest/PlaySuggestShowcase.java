@@ -160,6 +160,7 @@ public final class PlaySuggestShowcase {
                 () -> {
                     this.type("/play bedwars_c");
                     this.pointAt(SERVER_CODE, 2, 3);
+                    this.rest(10);
                     this.allowCompletion(SERVER_CODE);
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
@@ -186,6 +187,7 @@ public final class PlaySuggestShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Winter Party (winter_party)");
                     this.type("/play winter");
                     this.pointAt("winter_party", 0, 1);
+                    this.rest(10);
                     this.allowCompletion("winter_party");
                     this.press(InputConstants.KEY_TAB);
                     this.rest(10);
@@ -251,7 +253,6 @@ public final class PlaySuggestShowcase {
         if (!queued.startsWith(code)) {
             throw new AssertionError("Expected the queue " + code + ", got " + queued);
         }
-        this.rest(20);
     }
 
     void closeChat() {
@@ -266,6 +267,7 @@ public final class PlaySuggestShowcase {
     void pointAtMatch(final String typed, final int row) {
         final List<PlayCode> matches = PlayCatalogue.bundled().matching(typed, typed.length());
         this.pointAt(matches.get(row).code(), row, Math.min(matches.size(), MOST_ROWS));
+        this.rest(10);
     }
 
     /** Rests the cursor behind a code in the open list, where its tooltip covers no code. */
@@ -280,7 +282,7 @@ public final class PlaySuggestShowcase {
                                                 - (rows - row - 0.5F)
                                                         * CommandSuggestions.LINE_HEIGHT));
         ClientGameTestMouse.glideTo(this.context, target);
-        this.rest(16);
+        this.rest(6);
     }
 
     void configure(final String text) {
