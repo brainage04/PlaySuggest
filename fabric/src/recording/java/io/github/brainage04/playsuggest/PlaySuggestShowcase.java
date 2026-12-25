@@ -253,7 +253,9 @@ public final class PlaySuggestShowcase {
         this.rest(6);
         this.context.getInput().pressKey(options -> options.keyCommand);
         this.context.waitForScreen(ChatScreen.class);
-        ClientGameTestTyping.type(this.context, command.substring(1));
+        // One letter changes too few pixels for the check on frozen pictures.
+        ClientGameTestStages.hold(
+                () -> ClientGameTestTyping.type(this.context, command.substring(1)));
     }
 
     private void send(final String code) {
