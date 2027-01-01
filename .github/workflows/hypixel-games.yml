@@ -1,0 +1,90 @@
+name: hypixel games
+
+# Once a day, compare Hypixel's games API with the bundled snapshot the /play names were written
+# against, and open (or comment on) one issue labelled hypixel-games when what PlaySuggest reads
+# has changed. A change already reported in the open issue is not reported again.
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/scripts/hypixel_games_check.py'
+      - '.github/scripts/test_hypixel_games_check.py'
+      - '.github/workflows/hypixel-games.yml'
+      - '.github/hypixel/**'
+      - 'common/src/main/resources/playsuggest-codes.properties'
+  pull_request:
+    paths:
+      - '.github/scripts/hypixel_games_check.py'
+      - '.github/scripts/test_hypixel_games_check.py'
+      - '.github/workflows/hypixel-games.yml'
+      - '.github/hypixel/**'
+      - 'common/src/main/resources/playsuggest-codes.properties'
+
+permissions:
+  contents: read
+
+jobs:
+  script-tests:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Test the check script
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+      - name: Check that every bundled code links to a game in the snapshot
+        run: python3 .github/scripts/hypixel_games_check.py --offline
+
+  daily:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    # Two overlapping runs could both find no open issue and each create one.
+    concurrency: hypixel-games
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Compare the games API with the bundled snapshot
+        id: check
+        run: |
+          set +e
+          # Status 2 means the API (or a bundled file) could not be read: try three times, a minute
+          # apart, then fail the run so GitHub reports it.
+          for attempt in 1 2 3; do
+            rm -f "$RUNNER_TEMP/report.md"
+            python3 .github/scripts/hypixel_games_check.py \
+              --report "$RUNNER_TEMP/report.md" --github-output "$GITHUB_OUTPUT"
+            status=$?
+            if [ "$status" -ne 2 ] || [ "$attempt" -eq 3 ]; then break; fi
+            sleep 60
+          done
+          # Status 1 with no report is not a change: Python also exits 1 when it fails before the
+          # script's own error handling (a syntax or import error, say).
+          case "$status" in
+            0) ;;
+            1) [ -s "$RUNNER_TEMP/report.md" ] || { echo "::error::status 1 without a report"; exit 1; } ;;
+            *) exit 1 ;;
+          esac
+      - name: Open or update the hypixel-games issue
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FINGERPRINT: ${{ steps.check.outputs.fingerprint }}
+        run: |
+          gh label create hypixel-games --force --color 1d76db \
+            --description "Hypixel's games API differs from the bundled snapshot"
+          issue=$(gh issue list --label hypixel-games --state open --json number --jq '.[0].number // empty')
+          if [ -z "$issue" ]; then
+            gh issue create --title "Hypixel's games API changed" --label hypixel-games \
+              --body-file "$RUNNER_TEMP/report.md"
+          elif gh issue view "$issue" --json body,comments --jq '[.body, .comments[].body] | join("\n")' \
+              | grep -qF "hypixel-games-fingerprint: $FINGERPRINT"; then
+            echo "Issue #$issue already reports this change."
+          else
+            gh issue comment "$issue" --body-file "$RUNNER_TEMP/report.md"
+          fi

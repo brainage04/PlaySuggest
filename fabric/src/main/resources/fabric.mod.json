@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Adds autocomplete/suggestions to Hypixel's /play command",
+  "authors": [
+    "brainage04"
+  ],
+  "contact": {
+    "homepage": "https://github.com/brainage04/PlaySuggest",
+    "sources": "https://github.com/brainage04/PlaySuggest",
+    "issues": "https://github.com/brainage04/PlaySuggest/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/playsuggest/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.brainage04.playsuggest.fabric.PlaySuggestFabric"
+    ]
+  },
+  "mixins": [
+    "playsuggest.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}

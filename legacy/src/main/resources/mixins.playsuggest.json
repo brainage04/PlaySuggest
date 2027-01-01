@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "io.github.brainage04.playsuggest.legacy.mixin",
+  "minVersion": "0.7",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "mixins.playsuggest.refmap.json",
+  "client": [
+    "GuiChatAccessor",
+    "MixinGuiChat"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

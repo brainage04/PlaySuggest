@@ -1,0 +1,14 @@
+{
+  "gallery": [
+    {
+      "path": "gallery/01-every-play-code.jpg",
+      "title": "Every /play code with its name",
+      "description": "Every /play code with its name"
+    },
+    {
+      "path": "gallery/02-search-by-name.jpg",
+      "title": "Search by the name of a game",
+      "description": "Search by the name of a game"
+    }
+  ]
+}

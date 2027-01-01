@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "${modid}",
+    "name": "${modname}",
+    "description": "Adds autocomplete/suggestions to Hypixel's /play command",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/brainage04/PlaySuggest",
+    "updateUrl": "https://github.com/brainage04/PlaySuggest/releases/latest",
+    "authorList": [
+      "brainage04"
+    ],
+    "credits": "brainage04",
+    "logoFile": "assets/playsuggest/icon.png",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "playsuggest_client_checks",
+    "name": "PlaySuggest client checks",
+    "description": "Test-only checks for PlaySuggest in a real Forge 1.8.9 client.",
+    "version": "test",
+    "mcversion": "1.8.9",
+    "authorList": [
+      "brainage04"
+    ],
+    "dependencies": [
+      "playsuggest"
+    ]
+  }
+]
