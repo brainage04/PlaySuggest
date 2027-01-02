@@ -1,7 +1,6 @@
 package io.github.brainage04.playsuggest;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
@@ -19,11 +18,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,6 +35,7 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(PlaySuggest.MOD_ID);
     private static final AtomicReference<String> RECEIVED = new AtomicReference<>();
     private static final AtomicReference<String> ECHO_RECEIVED = new AtomicReference<>();
+    private static boolean commandsRegistered;
 
     @Override
     public void runTest(final ClientGameTestContext context) {
@@ -55,14 +58,13 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
         properties.setProperty("simulation-distance", "2");
         // film-setting: the test opens the suggestion list itself with Tab
         context.runOnClient(client -> client.options.autoSuggestions().set(false));
+        registerCommands();
         try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties)) {
-            registerCommands(server);
             try {
                 ClientGameTestServers.connectToDedicatedServer(
                         context, server, "PlaySuggest Local Test");
                 final Object commandRoot =
-                        context.computeOnClient(
-                                client -> client.getConnection().getCommands().getRoot());
+                        context.computeOnClient(PlaySuggestGameTest::commandRoot);
                 openCommand(context, "/play bri");
                 final List<Suggestion> suggestions = awaitSuggestions(context, "duels_bridge_duel");
                 final Suggestion bridge =
@@ -88,7 +90,7 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                                     input(client).getValue().equals("/play bri"),
                                     "showing suggestions leaves typed command unchanged");
                             check(
-                                    client.getConnection().getCommands().getRoot() == commandRoot,
+                                    commandRoot(client) == commandRoot,
                                     "server command tree root was not replaced");
                         });
                 context.takeScreenshot("playsuggest-play-bri");
@@ -188,22 +190,34 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
         ClientGameTestCommands.awaitChat(context, reply);
     }
 
-    private static void registerCommands(final TestDedicatedServerContext server) {
+    private static Object commandRoot(final Minecraft client) {
+        return client.getConnection()
+                .commandSuggestions()
+                .parse("", client.getConnection().getSuggestionsProvider())
+                .parseResults()
+                .getContext()
+                .getRootNode();
+    }
+
+    private static void registerCommands() {
         RECEIVED.set(null);
         ECHO_RECEIVED.set(null);
-        server.runOnServer(
-                minecraftServer -> {
-                    final var dispatcher = minecraftServer.getCommands().getDispatcher();
+        if (commandsRegistered) {
+            return;
+        }
+        commandsRegistered = true;
+        CommandRegistrationCallback.EVENT.register(
+                (dispatcher, registryAccess, environment) -> {
                     dispatcher.register(
                             Commands.literal("play")
                                     .then(
-                                            Commands.argument(
-                                                            "code",
-                                                            StringArgumentType.greedyString())
+                                            Commands.argument("code", StringArgument.greedyString())
                                                     .suggests(
-                                                            (command, builder) ->
-                                                                    builder.suggest("bridge_server")
-                                                                            .buildFuture())
+                                                            SuggestionProviders.serverOnly(
+                                                                    (server, command, builder) ->
+                                                                            builder.suggest(
+                                                                                            "bridge_server")
+                                                                                    .buildFuture()))
                                                     .executes(
                                                             command -> {
                                                                 RECEIVED.set(command.getInput());
@@ -213,13 +227,13 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                             Commands.literal("playsuggest_echo")
                                     .then(
                                             Commands.argument(
-                                                            "value",
-                                                            StringArgumentType.greedyString())
+                                                            "value", StringArgument.greedyString())
                                                     .suggests(
-                                                            (command, builder) ->
-                                                                    builder.suggest(
-                                                                                    "bridge_server_echo")
-                                                                            .buildFuture())
+                                                            SuggestionProviders.serverOnly(
+                                                                    (server, command, builder) ->
+                                                                            builder.suggest(
+                                                                                            "bridge_server_echo")
+                                                                                    .buildFuture()))
                                                     .executes(
                                                             command -> {
                                                                 ECHO_RECEIVED.set(

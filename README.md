@@ -1,10 +1,10 @@
 # PlaySuggest
 
-PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a separate Forge edition for Minecraft 1.8.9, that adds `/play` queue suggestions on allowed servers. On an allowed server, type `/play ` in chat and press Tab to see queue codes, and on 26.3 each added suggestion has its human-readable game name as the vanilla suggestion tooltip, for example `bedwars_eight_one` is Bed Wars Solo and `/play bri` finds `duels_bridge_duel` (The Bridge Duel). Nothing is needed on the server for any edition, and the 1.8.9 chat completion list has no tooltips, so the candidate list printed in chat shows the name beside each code it adds.
+PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.4.1, with a separate Forge edition for Minecraft 1.8.9, that adds `/play` queue suggestions on allowed servers. On an allowed server, type `/play ` in chat and press Tab to see queue codes, and on 26.4.1 each added suggestion has its human-readable game name as the vanilla suggestion tooltip, for example `bedwars_eight_one` is Bed Wars Solo and `/play bri` finds `duels_bridge_duel` (The Bridge Duel). Nothing is needed on the server for any edition, and the 1.8.9 chat completion list has no tooltips, so the candidate list printed in chat shows the name beside each code it adds.
 
 ## Features
 
-- **Queue codes**: suggests 178 bundled `/play` codes, with human names as tooltips on 26.3, after `/play ` on an allowed server
+- **Queue codes**: suggests 178 bundled `/play` codes, with human names as tooltips on 26.4.1, after `/play ` on an allowed server
 - **Flexible matching**: matches case-insensitively on both prefixes and substrings of the code or the human name
 - **Chat only**: only augments chat completion results, registers only its own config command, never edits the server's command tree or outgoing commands and leaves other commands' suggestions alone
 - **Server suggestions kept**: keeps the server's suggestions and their tooltips, including when the server already suggests a bundled code, does not duplicate existing suggestions and waits for the server's async completions before showing the merged result
@@ -14,9 +14,9 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4.1
 - Java 25+
-- [Fabric Loader](https://fabricmc.net/use/) 0.19.5+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions)), or [NeoForge](https://neoforged.net/) 26.3.0.99+
+- [Fabric Loader](https://fabricmc.net/use/) 0.20.0+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions)), or [NeoForge](https://neoforged.net/) 26.4.0.0-beta+
 
 ## Commands
 
@@ -29,7 +29,7 @@ PlaySuggest is a client-only Fabric and NeoForge mod for Minecraft 26.3, with a 
 
 ## Config
 
-Settings are stored in `config/playsuggest.json`, which is created on first start on every edition and read again when you join a server. The commands work on Minecraft 26.3. On 1.8.9, edit the file.
+Settings are stored in `config/playsuggest.json`, which is created on first start on every edition and read again when you join a server. The commands work on Minecraft 26.4.1. On 1.8.9, edit the file.
 
 - `servers` - the servers with suggestions, `hypixel.net` and `*.hypixel.net` by default, where `*.` matches subdomains only, ports are ignored and an empty list turns the mod off
 - `queues` - your own codes and names, such as `{"custom_queue": "My Custom Queue"}`, where a code uses lowercase letters, digits and underscores, a bundled code gets your name, and an invalid entry is skipped

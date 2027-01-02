@@ -26,7 +26,7 @@ abstract class CommandSuggestionsMixin {
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Lcom/mojang/brigadier/CommandDispatcher;getCompletionSuggestions(Lcom/mojang/brigadier/ParseResults;I)Ljava/util/concurrent/CompletableFuture;"))
+                                    "Lnet/minecraft/commands/SuggestionBox$Result;computeSuggestions(I)Ljava/util/concurrent/CompletableFuture;"))
     private CompletableFuture<Suggestions> updateCommandInfo$add(
             final CompletableFuture<Suggestions> original) {
         // Do not affect command blocks, the server's command tree or outgoing chat/command packets.
