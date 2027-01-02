@@ -35,6 +35,9 @@ final class PlaySuggestions {
                 combined.add(suggestion);
             }
         }
-        return Suggestions.create(input, combined);
+        // Brigadier re-sorts and expands ranges in create, even if we contributed nothing.
+        return combined.size() == server.getList().size()
+                ? server
+                : Suggestions.create(input, combined);
     }
 }

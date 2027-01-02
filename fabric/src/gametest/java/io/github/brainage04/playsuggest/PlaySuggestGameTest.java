@@ -157,7 +157,10 @@ public final class PlaySuggestGameTest implements FabricClientGameTest {
                     context,
                     "servers add *.example.net",
                     "[PlaySuggest] Servers: localhost, *.example.net");
-            config(context, "servers remove *.example.net", "[PlaySuggest] Servers: localhost");
+            config(
+                    context,
+                    "servers remove *.EXAMPLE.net.:25565",
+                    "[PlaySuggest] Servers: localhost");
             final String saved = Files.readString(config);
             check(
                     !saved.contains("winter_party"),

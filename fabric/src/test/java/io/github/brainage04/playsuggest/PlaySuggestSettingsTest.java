@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -64,6 +66,48 @@ class PlaySuggestSettingsTest {
         assertTrue(settings.allows("[::1]:25565"));
         assertFalse(settings.allows("sub.localhost"));
         assertFalse(settings.allows("hypixel.net"));
+    }
+
+    @Test
+    void serverEditsIgnoreCasePortsAndRootDotsButKeepDistinctRules() throws IOException {
+        final PlaySuggestSettings settings =
+                this.load(
+                        "{\"servers\":[\"MC.example.net.\",\"mc.example.net:25565\",\"*.example.net\",\"::1\"]}");
+        assertSame(settings, settings.withServer("mc.EXAMPLE.net:25566", true));
+        assertSame(settings, settings.withServer("[::1]:25565", true));
+        final PlaySuggestSettings removed = settings.withServer("mc.example.net", false);
+        assertEquals(List.of("*.example.net", "::1"), removed.servers());
+        final PlaySuggestSettings changed =
+                removed.withServer("mc.example.net", true)
+                        .withServer("*.EXAMPLE.NET.", false)
+                        .withServer("[::1]:25565", false);
+        changed.save(this.config);
+        final PlaySuggestSettings restored = PlaySuggestSettings.read(this.config);
+        assertEquals(List.of("mc.example.net"), restored.servers());
+        assertTrue(restored.allows("MC.example.net.:25565"));
+        assertFalse(restored.allows("other.example.net"));
+        assertFalse(restored.allows("::1"));
+    }
+
+    @Test
+    void saveDoesNotOverwriteAnotherWritersStagingFile() throws IOException {
+        final PlaySuggestSettings settings = this.load("{\"servers\":[]}");
+        final Path other = this.config.resolveSibling("playsuggest.json.tmp");
+        Files.writeString(other, "unfinished");
+        settings.withQueue("custom", "Custom").save(this.config);
+        assertEquals("unfinished", Files.readString(other));
+        assertEquals("Custom", PlaySuggestSettings.read(this.config).queues().get("custom"));
+    }
+
+    @Test
+    void failedReplacementCleansUpOnlyItsOwnTemporaryFile() throws IOException {
+        Files.createDirectories(this.config);
+        Files.writeString(this.config.resolve("keep"), "original");
+        assertThrows(IOException.class, () -> PlaySuggestSettings.DEFAULTS.save(this.config));
+        assertEquals("original", Files.readString(this.config.resolve("keep")));
+        try (var entries = Files.list(this.config.getParent())) {
+            assertEquals(List.of(this.config), entries.toList());
+        }
     }
 
     @Test
