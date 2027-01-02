@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[68,)"
+license="MIT"
+issueTrackerURL="https://github.com/brainage04/PlaySuggest/issues"
+
+[[mods]]
+modId="playsuggest"
+version="${version}"
+displayName="PlaySuggest"
+logoFile="assets/playsuggest/icon.png"
+description='''Adds autocomplete/suggestions to Hypixel's /play command'''
+authors="brainage04"
+displayURL="https://github.com/brainage04/PlaySuggest"
+
+[[dependencies.playsuggest]]
+modId="forge"
+mandatory=true
+versionRange="[68,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.playsuggest]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="CLIENT"
