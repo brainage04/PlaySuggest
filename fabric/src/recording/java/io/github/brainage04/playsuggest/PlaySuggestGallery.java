@@ -24,14 +24,12 @@ public final class PlaySuggestGallery implements FabricClientGameTest {
         // NaturalGallery copies these chunks into its world.
         System.setProperty("gallery.region", HypixelLobby.folder().resolve("region").toString());
         System.setProperty("gallery.radius", Integer.toString(LOBBY_RADIUS_CHUNKS));
+        PlaySuggestShowcase.registerPlay();
         // film-setting: nothing may attack the viewer while the chat is open
         NaturalGallery.run(
                 context,
                 Difficulty.PEACEFUL,
-                level -> {
-                    PlaySuggestShowcase.registerPlay(level.getServer());
-                    return HypixelLobby.SPAWN;
-                },
+                level -> HypixelLobby.SPAWN,
                 PlaySuggestGallery::takePictures);
     }
 

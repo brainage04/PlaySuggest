@@ -1,7 +1,6 @@
 package io.github.brainage04.playsuggest;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -24,11 +23,14 @@ import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -67,6 +69,7 @@ public final class PlaySuggestShowcase {
 
     private static volatile boolean serverSuggests;
     private static volatile String queued = "";
+    private static boolean playRegistered;
 
     private final ClientGameTestContext context;
 
@@ -82,6 +85,7 @@ public final class PlaySuggestShowcase {
             final byte[] before = Files.readAllBytes(config);
             try {
                 Files.writeString(config, ELSEWHERE);
+                registerPlay();
                 filmInLobby(context, properties);
             } finally {
                 Files.write(config, before);
@@ -352,39 +356,52 @@ public final class PlaySuggestShowcase {
     }
 
     private static CompletableFuture<Suggestions> suggest(
-            final CommandContext<CommandSourceStack> command, final SuggestionsBuilder builder) {
+            final MinecraftServer server,
+            final CommandContext<? extends SuggestionContext> command,
+            final SuggestionsBuilder builder) {
         if (serverSuggests && SERVER_CODE.startsWith(builder.getRemaining())) {
             builder.suggest(SERVER_CODE, Component.literal("From the server: Christmas Bed Wars"));
         }
         return builder.buildFuture();
     }
 
-    static void registerPlay(final MinecraftServer server) {
-        server.getCommands()
-                .getDispatcher()
-                .register(
-                        Commands.literal("play")
-                                .then(
-                                        Commands.argument("code", StringArgumentType.greedyString())
-                                                .suggests(PlaySuggestShowcase::suggest)
-                                                .executes(
-                                                        command -> {
-                                                            queued =
-                                                                    StringArgumentType.getString(
-                                                                            command, "code");
-                                                            command.getSource()
-                                                                    .sendSystemMessage(
-                                                                            Component.literal(
-                                                                                            "Sending you to mini7A!")
-                                                                                    .withStyle(
-                                                                                            ChatFormatting
-                                                                                                    .GREEN));
-                                                            return 1;
-                                                        })));
+    static void registerPlay() {
+        if (playRegistered) {
+            return;
+        }
+        playRegistered = true;
+        CommandRegistrationCallback.EVENT.register(
+                (dispatcher, registryAccess, environment) ->
+                        dispatcher.register(
+                                Commands.literal("play")
+                                        .then(
+                                                Commands.argument(
+                                                                "code",
+                                                                StringArgument.greedyString())
+                                                        .suggests(
+                                                                SuggestionProviders.serverOnly(
+                                                                        PlaySuggestShowcase
+                                                                                ::suggest))
+                                                        .executes(
+                                                                command -> {
+                                                                    queued =
+                                                                            StringArgument
+                                                                                    .getString(
+                                                                                            command,
+                                                                                            "code");
+                                                                    command.getSource()
+                                                                            .sendSystemMessage(
+                                                                                    Component
+                                                                                            .literal(
+                                                                                                    "Sending you to mini7A!")
+                                                                                            .withStyle(
+                                                                                                    ChatFormatting
+                                                                                                            .GREEN));
+                                                                    return 1;
+                                                                }))));
     }
 
     private static void prepare(final MinecraftServer server) {
-        registerPlay(server);
         server.setRespawnData(
                 LevelData.RespawnData.of(
                         Level.OVERWORLD,

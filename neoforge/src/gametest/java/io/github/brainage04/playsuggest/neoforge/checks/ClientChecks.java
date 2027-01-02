@@ -1,6 +1,5 @@
 package io.github.brainage04.playsuggest.neoforge.checks;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import io.github.brainage04.playsuggest.PlaySuggest;
@@ -19,7 +18,8 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -29,6 +29,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * This class lives in the {@code gametest} source set, which the conventions put on the mod's
@@ -45,10 +46,31 @@ public final class ClientChecks {
 
     private static int stage;
     private static int stageTicks;
-    private static boolean commandRegistered;
-    private static boolean commandsSent;
 
     private ClientChecks() {}
+
+    @EventBusSubscriber(modid = "playsuggest")
+    public static final class ServerCommands {
+        private ServerCommands() {}
+
+        @SubscribeEvent
+        public static void onRegisterCommands(final RegisterCommandsEvent event) {
+            if (!Boolean.getBoolean("playsuggest.clientChecks")) {
+                return;
+            }
+            event.getDispatcher()
+                    .register(
+                            Commands.literal("play")
+                                    .then(
+                                            Commands.argument("code", StringArgument.greedyString())
+                                                    .suggests(
+                                                            SuggestionProviders.serverOnly(
+                                                                    (server, context, builder) ->
+                                                                            builder.suggest(
+                                                                                            "bridge_server")
+                                                                                    .buildFuture()))));
+        }
+    }
 
     @SubscribeEvent
     public static void onTick(final ClientTickEvent.Post event) {
@@ -119,36 +141,11 @@ public final class ClientChecks {
     }
 
     private static void startWorld(final Minecraft client) throws Exception {
-        if (client.getSingleplayerServer() == null) {
+        if (client.getSingleplayerServer() == null
+                || client.player == null
+                || client.getConnection() == null
+                || client.getSingleplayerServer().getPlayerList().getPlayers().isEmpty()) {
             return;
-        }
-        if (!commandRegistered) {
-            client.getSingleplayerServer()
-                    .getCommands()
-                    .getDispatcher()
-                    .register(
-                            Commands.literal("play")
-                                    .then(
-                                            Commands.argument(
-                                                            "code",
-                                                            StringArgumentType.greedyString())
-                                                    .suggests(
-                                                            (context, builder) ->
-                                                                    builder.suggest("bridge_server")
-                                                                            .buildFuture())));
-            commandRegistered = true;
-        }
-        if (client.player == null || client.getConnection() == null) {
-            return;
-        }
-        final List<ServerPlayer> players =
-                client.getSingleplayerServer().getPlayerList().getPlayers();
-        if (players.isEmpty()) {
-            return;
-        }
-        if (!commandsSent) {
-            client.getSingleplayerServer().getCommands().sendCommands(players.get(0));
-            commandsSent = true;
         }
         final ServerData data = client.getConnection().getServerData();
         if (data == null) {
