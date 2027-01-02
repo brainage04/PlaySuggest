@@ -53,6 +53,19 @@ class PlaySuggestionsTest {
     }
 
     @Test
+    void entirelyRedundantMatchesDoNotReorderTheServerChoices() {
+        final String input = "/play duels_bridge_duel";
+        final StringRange range = StringRange.between(6, input.length());
+        final Suggestion first = new Suggestion(range, "priority_choice");
+        final Suggestion match =
+                new Suggestion(range, "duels_bridge_duel", new LiteralMessage("Server tooltip"));
+        final Suggestions server = new Suggestions(range, List.of(first, match));
+        final Suggestions merged =
+                PlaySuggestions.add(server, input, input.length(), PlayCatalogue.bundled());
+        assertEquals(List.of(first, match), merged.getList());
+    }
+
+    @Test
     void unrelatedOrUnmatchedResultsAreReturnedUntouched() {
         final Suggestions server = Suggestions.empty().join();
         final PlayCatalogue catalogue = PlayCatalogue.bundled();

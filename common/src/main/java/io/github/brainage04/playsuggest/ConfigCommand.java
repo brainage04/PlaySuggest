@@ -6,9 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -41,17 +39,9 @@ public final class ConfigCommand {
     }
 
     private static <S> LiteralArgumentBuilder<S> servers() {
-        final Command<S> add =
-                editServers(
-                        (servers, host) -> {
-                            if (!servers.contains(host)) {
-                                servers.add(host);
-                            }
-                        });
-        final Command<S> remove = editServers(List::remove);
         return ConfigCommand.<S>shown("servers", context -> showServers())
-                .then(ConfigCommand.<S>literal("add").then(rest(HOST, add)))
-                .then(ConfigCommand.<S>literal("remove").then(rest(HOST, remove)));
+                .then(ConfigCommand.<S>literal("add").then(rest(HOST, editServers(true))))
+                .then(ConfigCommand.<S>literal("remove").then(rest(HOST, editServers(false))));
     }
 
     private static <S> LiteralArgumentBuilder<S> queues() {
@@ -79,13 +69,9 @@ public final class ConfigCommand {
                                 .then(ConfigCommand.<S>code().executes(remove)));
     }
 
-    private static <S> Command<S> editServers(final BiConsumer<List<String>, String> edit) {
+    private static <S> Command<S> editServers(final boolean add) {
         return context ->
-                change(
-                                settings ->
-                                        settings.withServers(
-                                                servers ->
-                                                        edit.accept(servers, text(context, HOST))))
+                change(settings -> settings.withServer(text(context, HOST), add))
                         ? showServers()
                         : 0;
     }

@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Consumer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -95,10 +94,16 @@ public final class PlaySuggestSettings {
     }
 
     public void save(final Path path) throws IOException {
-        Files.createDirectories(path.getParent());
-        final Path complete = path.resolveSibling(path.getFileName() + ".tmp");
-        Files.write(complete, (GSON.toJson(this.document) + "\n").getBytes(StandardCharsets.UTF_8));
-        Files.move(complete, path, StandardCopyOption.ATOMIC_MOVE);
+        final Path directory = Files.createDirectories(path.toAbsolutePath().getParent());
+        // Two clients can share a config directory. Never move another writer's partial file.
+        final Path complete = Files.createTempFile(directory, path.getFileName() + ".", ".tmp");
+        try {
+            Files.write(
+                    complete, (GSON.toJson(this.document) + "\n").getBytes(StandardCharsets.UTF_8));
+            Files.move(complete, path, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(complete);
+        }
     }
 
     public List<String> servers() {
@@ -109,9 +114,19 @@ public final class PlaySuggestSettings {
         return this.document.queues;
     }
 
-    public PlaySuggestSettings withServers(final Consumer<List<String>> edit) {
+    PlaySuggestSettings withServer(final String address, final boolean add) {
+        final String key = host(address);
+        // Compare the rules themselves, not allows(): a wildcard and an exact host are
+        // independently removable even when both happen to match the same server.
+        if (this.hosts.contains(key) == add) {
+            return this;
+        }
         final Document changed = this.document.copy();
-        edit.accept(changed.servers);
+        if (add) {
+            changed.servers.add(PlayCatalogue.strip(address));
+        } else {
+            changed.servers.removeIf(entry -> host(entry).equals(key));
+        }
         return new PlaySuggestSettings(changed);
     }
 
